@@ -75,6 +75,7 @@ api_urlpatterns = [
 
 urlpatterns = [
     path('api/', include(api_urlpatterns)),
+    path('api/dashboard/', include('dashboard.urls')),
 ]
 
 # Serve static files during development

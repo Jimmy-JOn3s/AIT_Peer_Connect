@@ -46,6 +46,7 @@ CORS_ALLOW_ALL_ORIGINS = True
 
 INSTALLED_APPS = [
     'api',
+    'dashboard',
     'rest_framework',
     'rest_framework_simplejwt',
     'django.contrib.auth',

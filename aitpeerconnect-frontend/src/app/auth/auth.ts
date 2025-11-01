@@ -66,7 +66,10 @@ export class Auth {
 
   getCurrentUserRole(): string | null {
     return localStorage.getItem('current_user_role');
+  }
 
+  getCurrentUsername(): string | null {
+    return localStorage.getItem('current_username');
   }
 
   isAdmin(): boolean {

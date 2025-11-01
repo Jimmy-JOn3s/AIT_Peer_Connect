@@ -16,7 +16,7 @@ export const routes: Routes = [
   },
   {
     path: 'home',
-    loadComponent: () => import('./home').then(m => m.Home),
+    loadComponent: () => import('./dashboard/dashboard').then(m => m.Dashboard),
     canActivate: [authGuard] // show home only if logged in
   },
   {

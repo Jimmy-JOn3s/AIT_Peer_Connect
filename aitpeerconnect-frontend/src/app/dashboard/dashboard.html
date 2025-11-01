@@ -1,0 +1,296 @@
+    <app-navbar></app-navbar>
+<div class="dashboard-container">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading dashboard...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-container">
+    <div class="alert alert-danger">
+      <h4>Error</h4>
+      <p>{{ error }}</p>
+      <button class="btn btn-primary" (click)="loadDashboardData()">Retry</button>
+    </div>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div *ngIf="!loading && !error && dashboardStats" class="dashboard-content">
+    <!-- Header -->
+    <div class="dashboard-header">
+      <h1>Welcome back, {{ dashboardStats.user_stats.user_info.username }}!</h1>
+      <p class="text-muted">Here's what's happening with your account</p>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="quick-stats-row" *ngIf="quickStats">
+      <div class="stat-card">
+        <div class="stat-icon groups-icon">📚</div>
+        <div class="stat-content">
+          <h3>{{ quickStats.total_groups }}</h3>
+          <p>Study Groups</p>
+        </div>
+        <button class="stat-button" (click)="navigateToGroups()">View Groups</button>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon bookings-icon">📅</div>
+        <div class="stat-content">
+          <h3>{{ quickStats.total_bookings }}</h3>
+          <p>Total Bookings</p>
+        </div>
+        <button class="stat-button" (click)="navigateToBookings()">View Bookings</button>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon upcoming-icon">⏰</div>
+        <div class="stat-content">
+          <h3>{{ quickStats.upcoming_bookings }}</h3>
+          <p>Upcoming Bookings</p>
+        </div>
+        <button class="stat-button" (click)="navigateToBookingForm()">Book Now</button>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon notifications-icon">🔔</div>
+        <div class="stat-content">
+          <h3>{{ quickStats.unread_notifications }}</h3>
+          <p>Notifications</p>
+        </div>
+        <button class="stat-button">View All</button>
+      </div>
+    </div>
+
+    <!-- Main Dashboard Grid -->
+    <div class="dashboard-grid">
+      <!-- User Profile Card -->
+      <div class="dashboard-card profile-card">
+        <h3>Profile Information</h3>
+        <div class="profile-info">
+          <div class="info-item">
+            <label>Email:</label>
+            <span>{{ dashboardStats.user_stats.user_info.email }}</span>
+          </div>
+          <div class="info-item">
+            <label>Role:</label>
+            <span class="role-badge">{{ dashboardStats.user_stats.user_info.role }}</span>
+          </div>
+          <div class="info-item" *ngIf="dashboardStats.user_stats.user_info.program_department">
+            <label>Department:</label>
+            <span>{{ dashboardStats.user_stats.user_info.program_department }}</span>
+          </div>
+          <div class="info-item">
+            <label>Member since:</label>
+            <span>{{ dashboardStats.user_stats.user_info.member_since }}</span>
+          </div>
+          <div class="info-item" *ngIf="dashboardStats.user_stats.user_info.academic_interests">
+            <label>Interests:</label>
+            <span>{{ dashboardStats.user_stats.user_info.academic_interests }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Bookings -->
+      <div class="dashboard-card upcoming-bookings">
+        <h3>Upcoming Bookings</h3>
+        <div *ngIf="dashboardStats.booking_details.upcoming_bookings.length === 0" class="empty-state">
+          <p>No upcoming bookings</p>
+          <button class="btn btn-primary" (click)="navigateToBookingForm()">Make a Booking</button>
+        </div>
+        <div *ngIf="dashboardStats.booking_details.upcoming_bookings.length > 0">
+          <div class="booking-item" *ngFor="let booking of dashboardStats.booking_details.upcoming_bookings">
+            <div class="booking-header">
+              <h4>{{ booking.facility_name }}</h4>
+              <span class="status-badge" [class]="'status-' + booking.status">{{ booking.status }}</span>
+            </div>
+            <div class="booking-details">
+              <p><strong>Group:</strong> {{ booking.group_name }}</p>
+              <p><strong>Time:</strong> {{ formatDate(booking.start_time) }} - {{ formatDate(booking.end_time) }}</p>
+              <p><strong>Location:</strong> {{ booking.facility_location }}</p>
+              <p class="days-until">{{ getDaysUntilText(booking.days_until) }}</p>
+            </div>
+          </div>
+          <button class="btn btn-outline-primary" (click)="navigateToBookings()">View All Bookings</button>
+        </div>
+      </div>
+
+      <!-- Group Statistics -->
+      <div class="dashboard-card group-stats">
+        <h3>Study Groups</h3>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-number">{{ dashboardStats.group_stats.total_groups_joined }}</span>
+            <span class="stat-label">Groups Joined</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">{{ dashboardStats.group_stats.groups_created }}</span>
+            <span class="stat-label">Groups Created</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">{{ dashboardStats.group_stats.groups_as_admin }}</span>
+            <span class="stat-label">Admin Role</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">{{ dashboardStats.group_stats.groups_as_mentor }}</span>
+            <span class="stat-label">Mentor Role</span>
+          </div>
+        </div>
+
+        <div class="recent-groups" *ngIf="dashboardStats.group_stats.recent_groups.length > 0">
+          <h4>Recent Groups</h4>
+          <div class="group-item" *ngFor="let group of dashboardStats.group_stats.recent_groups">
+            <div class="group-info">
+              <h5>{{ group.name }}</h5>
+              <p>{{ getRoleDisplay(group.role) }} • Joined {{ group.joined_date }}</p>
+              <div class="tags" *ngIf="group.subject_tags.length > 0">
+                <span class="tag" *ngFor="let tag of group.subject_tags">{{ tag }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking Statistics -->
+      <div class="dashboard-card booking-stats">
+        <h3>Booking Statistics</h3>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-number">{{ dashboardStats.booking_stats.total_bookings }}</span>
+            <span class="stat-label">Total Bookings</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">{{ dashboardStats.booking_stats.confirmed_bookings }}</span>
+            <span class="stat-label">Confirmed</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">{{ dashboardStats.booking_stats.pending_bookings }}</span>
+            <span class="stat-label">Pending</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">{{ dashboardStats.booking_stats.this_week_bookings }}</span>
+            <span class="stat-label">This Week</span>
+          </div>
+        </div>
+
+        <!-- Booking Status Distribution -->
+        <div class="status-distribution">
+          <h4>Status Breakdown</h4>
+          <div class="status-bars">
+            <div class="status-bar">
+              <div class="status-info">
+                <span>Completed</span>
+                <span>{{ dashboardStats.booking_stats.completed_bookings }}</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill completed" 
+                     [style.width.%]="(dashboardStats.booking_stats.completed_bookings / dashboardStats.booking_stats.total_bookings) * 100"></div>
+              </div>
+            </div>
+            <div class="status-bar">
+              <div class="status-info">
+                <span>Confirmed</span>
+                <span>{{ dashboardStats.booking_stats.confirmed_bookings }}</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill confirmed" 
+                     [style.width.%]="(dashboardStats.booking_stats.confirmed_bookings / dashboardStats.booking_stats.total_bookings) * 100"></div>
+              </div>
+            </div>
+            <div class="status-bar">
+              <div class="status-info">
+                <span>Pending</span>
+                <span>{{ dashboardStats.booking_stats.pending_bookings }}</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill pending" 
+                     [style.width.%]="(dashboardStats.booking_stats.pending_bookings / dashboardStats.booking_stats.total_bookings) * 100"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="dashboard-card recent-activity">
+        <h3>Recent Activity (30 Days)</h3>
+        <div class="activity-stats">
+          <div class="activity-item">
+            <span class="activity-icon">📅</span>
+            <div class="activity-info">
+              <span class="activity-number">{{ dashboardStats.recent_activity.bookings_last_30_days }}</span>
+              <span class="activity-label">New Bookings</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <span class="activity-icon">👥</span>
+            <div class="activity-info">
+              <span class="activity-number">{{ dashboardStats.recent_activity.groups_joined_last_30_days }}</span>
+              <span class="activity-label">Groups Joined</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <span class="activity-icon">⭐</span>
+            <div class="activity-info">
+              <span class="activity-number">{{ dashboardStats.recent_activity.feedback_given_last_30_days }}</span>
+              <span class="activity-label">Feedback Given</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Most Used Facilities -->
+      <div class="dashboard-card facility-usage" *ngIf="dashboardStats.facility_stats.most_used_facilities.length > 0">
+        <h3>Most Used Facilities</h3>
+        <div class="facility-list">
+          <div class="facility-item" *ngFor="let facility of dashboardStats.facility_stats.most_used_facilities">
+            <div class="facility-info">
+              <h4>{{ facility.facility_name }}</h4>
+              <p>{{ getFacilityTypeDisplay(facility.facility_type) }}</p>
+            </div>
+            <div class="booking-count">
+              <span class="count">{{ facility.booking_count }}</span>
+              <span class="label">bookings</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Notifications -->
+      <div class="dashboard-card notifications" *ngIf="dashboardStats.notification_stats.recent_notifications.length > 0">
+        <h3>Recent Notifications</h3>
+        <div class="notification-list">
+          <div class="notification-item" *ngFor="let notification of dashboardStats.notification_stats.recent_notifications" 
+               [class.unread]="!notification.is_read">
+            <div class="notification-content">
+              <p>{{ notification.message }}</p>
+              <span class="notification-time">{{ formatDate(notification.created_at) }}</span>
+            </div>
+            <div class="notification-status" *ngIf="!notification.is_read">
+              <span class="unread-dot"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <h3>Quick Actions</h3>
+      <div class="action-buttons">
+        <button class="btn btn-primary" (click)="navigateToBookingForm()">
+          <span class="btn-icon">📅</span>
+          Make a Booking
+        </button>
+        <button class="btn btn-outline-primary" (click)="navigateToGroups()">
+          <span class="btn-icon">👥</span>
+          Browse Groups
+        </button>
+        <button class="btn btn-outline-primary" (click)="navigateToFacilities()">
+          <span class="btn-icon">🏢</span>
+          View Facilities
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

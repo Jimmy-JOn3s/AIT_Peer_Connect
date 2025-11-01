@@ -1,7 +1,7 @@
-# Group Member Role Management API Documentation
+# AIT Peer Connect API Documentation
 
 ## Overview
-This document describes the API endpoints for managing group member roles (promote/demote functionality) in the AIT Peer Connect system.
+This document describes the API endpoints for the AIT Peer Connect system, including group member role management and dashboard functionality.
 
 ## Authentication
 All endpoints require authentication with a valid JWT token in the Authorization header:
@@ -171,6 +171,129 @@ updateMemberRole(groupId: number, memberId: number, newRole: 'member' | 'mentor'
 - Real-time UI updates after role changes
 - Responsive design for mobile devices
 
+## Dashboard API Endpoints
+
+### 1. User Dashboard Statistics
+**Endpoint:** `GET /api/dashboard/stats/`
+
+**Description:** Get comprehensive dashboard statistics for the authenticated user including groups, bookings, notifications, and activity data.
+
+**Authentication:** Required (JWT Bearer token)
+
+**Response:**
+```json
+{
+  "user_stats": {
+    "user_info": {
+      "username": "john_doe",
+      "email": "john@example.com",
+      "role": "student",
+      "program_department": "Computer Science",
+      "academic_interests": "AI, Machine Learning",
+      "member_since": "2024-01-15"
+    }
+  },
+  "group_stats": {
+    "total_groups_joined": 5,
+    "groups_as_member": 3,
+    "groups_as_admin": 1,
+    "groups_as_mentor": 1,
+    "groups_created": 2,
+    "recent_groups": [
+      {
+        "name": "AI Study Group",
+        "role": "admin",
+        "joined_date": "2024-10-15",
+        "subject_tags": ["AI", "Machine Learning"]
+      }
+    ]
+  },
+  "booking_stats": {
+    "total_bookings": 15,
+    "upcoming_bookings": 3,
+    "past_bookings": 12,
+    "this_week_bookings": 2,
+    "pending_bookings": 1,
+    "confirmed_bookings": 2,
+    "cancelled_bookings": 0,
+    "completed_bookings": 12
+  },
+  "booking_details": {
+    "recent_bookings": [...],
+    "upcoming_bookings": [...]
+  },
+  "feedback_stats": {
+    "total_feedback_given": 8,
+    "average_rating_given": 4.2
+  },
+  "notification_stats": {
+    "total_notifications": 25,
+    "unread_notifications": 3,
+    "recent_notifications": [...]
+  },
+  "recent_activity": {
+    "bookings_last_30_days": 4,
+    "groups_joined_last_30_days": 1,
+    "feedback_given_last_30_days": 2
+  },
+  "facility_stats": {
+    "most_used_facilities": [...]
+  }
+}
+```
+
+### 2. Quick Dashboard Stats
+**Endpoint:** `GET /api/dashboard/quick-stats/`
+
+**Description:** Get quick statistics for dashboard widgets/cards.
+
+**Authentication:** Required (JWT Bearer token)
+
+**Response:**
+```json
+{
+  "total_groups": 5,
+  "total_bookings": 15,
+  "upcoming_bookings": 3,
+  "unread_notifications": 3
+}
+```
+
+### 3. System Overview (Admin Only)
+**Endpoint:** `GET /api/dashboard/system-overview/`
+
+**Description:** Get system-wide statistics for admin dashboard.
+
+**Authentication:** Required (JWT Bearer token) + Admin role
+
+**Response:**
+```json
+{
+  "system_totals": {
+    "total_users": 150,
+    "total_groups": 45,
+    "total_facilities": 12,
+    "total_bookings": 350
+  },
+  "recent_activity": {
+    "new_users_this_week": 8,
+    "new_groups_this_week": 3,
+    "new_bookings_this_week": 25
+  },
+  "booking_status_distribution": {
+    "pending": 15,
+    "confirmed": 45,
+    "completed": 280,
+    "cancelled": 10
+  }
+}
+```
+
+**Error Responses:**
+- `401 Unauthorized`: Invalid or missing JWT token
+- `403 Forbidden`: Insufficient permissions (admin required for system overview)
+- `500 Internal Server Error`: Server error during data retrieval
+
 ## Security Considerations
 
 1. **Authentication Required**: All endpoints require valid JWT token
@@ -178,3 +301,4 @@ updateMemberRole(groupId: number, memberId: number, newRole: 'member' | 'mentor'
 3. **Role Validation**: Server-side validation of role transitions
 4. **Audit Trail**: All changes are logged for accountability
 5. **Error Handling**: Secure error messages without exposing sensitive data
+6. **Data Privacy**: Users can only access their own dashboard data (except admin system overview)
