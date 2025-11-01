@@ -12,8 +12,15 @@ from api.views import (
     AuditLogListView,
     FeedbackListCreateView, FeedbackDetailView, facility_feedback
 )
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+)
 
 api_urlpatterns = [
+    # JWT token endpoints
+    path('token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     # Basic endpoints
     path('ping/', ping, name='ping'),
     path('test-db/', test_db_connection, name='test_db_connection'),

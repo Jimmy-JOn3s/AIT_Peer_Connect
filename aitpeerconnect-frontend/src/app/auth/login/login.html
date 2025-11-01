@@ -1,0 +1,83 @@
+<app-navbar></app-navbar>
+
+<div class="auth-container">
+  <div class="auth-card">
+    <h2>{{ signup ? 'Sign Up' : 'Login' }}</h2>
+
+    <form (ngSubmit)="submit()" class="auth-form">
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          [(ngModel)]="email"
+          required
+          placeholder="you@ait.asia"
+        />
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          [(ngModel)]="password"
+          required
+          placeholder="Enter password"
+        />
+      </div>
+
+      <!-- Signup fields -->
+      <div *ngIf="signup">
+        <div class="form-group">
+          <label for="firstName">First name</label>
+          <input id="firstName" name="firstName" type="text" [(ngModel)]="firstName" />
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Last name</label>
+          <input id="lastName" name="lastName" type="text" [(ngModel)]="lastName" />
+        </div>
+
+        <div class="form-group">
+          <label for="program_department">Program/Department</label>
+          <input
+            id="program_department"
+            name="program_department"
+            type="text"
+            [(ngModel)]="program_department"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="academic_interests">Academic Interests</label>
+          <input
+            id="academic_interests"
+            name="academic_interests"
+            type="text"
+            [(ngModel)]="academic_interests"
+          />
+        </div>
+      </div>
+
+      <!-- Error message -->
+	<div *ngIf="error" class="error-msg">
+	  {{ signup ? 'Please enter valid input for Signup fields' : 'Failed to authenticate. Please try again.' }}
+	</div>
+
+      <!-- Buttons -->
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">
+          {{ signup ? 'Sign Up' : 'Login' }}
+        </button>
+        <button type="button" (click)="toggleSignup()" class="btn-secondary">
+          {{ signup ? 'Back to Login' : 'Create Account' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

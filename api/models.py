@@ -9,7 +9,6 @@ class User(AbstractUser):
     password_hash = models.CharField(max_length=255, blank=True)
     role = models.CharField(max_length=50, choices=[
         ('student', 'Student'),
-        ('mentor', 'Mentor'),
         ('admin', 'Admin')
     ], default='student')
     program_department = models.CharField(max_length=100, blank=True)
@@ -17,7 +16,6 @@ class User(AbstractUser):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # Fix the reverse accessor conflicts
     groups = models.ManyToManyField(
         'auth.Group',
         related_name='api_user_set',
@@ -32,9 +30,9 @@ class User(AbstractUser):
         verbose_name='user permissions',
         help_text='Specific permissions for this user.'
     )
-
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username']
+    
 class StudyGroup(models.Model):
     """Study groups that users can join"""
     group_id = models.AutoField(primary_key=True)
@@ -55,7 +53,7 @@ class GroupMember(models.Model):
     role_in_group = models.CharField(max_length=50, choices=[
         ('member', 'Member'),
         ('admin', 'Admin'),
-        ('moderator', 'Moderator')
+        ('mentor', 'Mentor')
     ], default='member')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -75,7 +73,8 @@ class Facility(models.Model):
         ('room', 'Study Room'),
         ('lab', 'Computer Lab'),
         ('library', 'Library Space'),
-        ('conference', 'Conference Room')
+        ('conference', 'Conference Room'),
+        ('other', 'Other')
     ])
     capacity = models.PositiveIntegerField()
     location = models.CharField(max_length=255)

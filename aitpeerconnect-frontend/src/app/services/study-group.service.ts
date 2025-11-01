@@ -1,0 +1,92 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface StudyGroup {
+  group_id?: number;
+  name: string;
+  subject_tags: string;
+  created_by?: number;
+  created_by_username?: string;
+  member_count?: number;
+  created_at?: string;
+  updated_at?: string;
+  members?: GroupMember[]; // Add members array
+}
+
+export interface GroupMember {
+  id: number;
+  user: number;
+  username: string;
+  group: number;
+  group_name?: string;
+  role_in_group: 'member' | 'admin' | 'mentor';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StudyGroupResponse {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: StudyGroup[];
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class StudyGroupService {
+  private apiUrl = 'api/groups';
+
+  constructor(private http: HttpClient) {}
+
+  private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('access_token');
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      ...(token && { Authorization: `Bearer ${token}` })
+    });
+  }
+
+  // Get all study groups
+  getStudyGroups(): Observable<StudyGroup[]> {
+    return this.http.get<StudyGroup[]>(this.apiUrl + '/', {
+      headers: this.getHeaders()
+    });
+  }
+
+  // Get a specific study group by ID
+  getStudyGroup(id: number): Observable<StudyGroup> {
+    return this.http.get<StudyGroup>(`${this.apiUrl}/${id}/`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  // Create a new study group
+  createStudyGroup(group: StudyGroup): Observable<StudyGroup> {
+    return this.http.post<StudyGroup>(this.apiUrl + '/', group, {
+      headers: this.getHeaders()
+    });
+  }
+
+  // Update an existing study group
+  updateStudyGroup(id: number, group: StudyGroup): Observable<StudyGroup> {
+    return this.http.put<StudyGroup>(`${this.apiUrl}/${id}/`, group, {
+      headers: this.getHeaders()
+    });
+  }
+
+  // Delete a study group
+  deleteStudyGroup(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${id}/`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  // Get group members for a specific group
+  getGroupMembers(groupId: number): Observable<{group: string, members: GroupMember[], count: number}> {
+    return this.http.get<{group: string, members: GroupMember[], count: number}>(`/api/groups/${groupId}/members`, {
+      headers: this.getHeaders()
+    });
+  }
+}

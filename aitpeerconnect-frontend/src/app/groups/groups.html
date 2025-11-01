@@ -1,0 +1,175 @@
+
+    <app-navbar></app-navbar>
+<div class="groups-container">
+  <!-- Header -->
+  <div class="groups-header">
+    <h1>Study Groups</h1>
+    <button 
+      *ngIf="isLoggedIn()" 
+      class="btn-primary" 
+      (click)="showCreateForm()" 
+      [disabled]="isLoading"
+    >
+      Create New Group
+    </button>
+  </div>
+
+  <!-- Success/Error Messages -->
+  <div *ngIf="successMessage" class="message success-msg">
+    {{ successMessage }}
+    <button class="close-btn" (click)="dismissMessage()">×</button>
+  </div>
+  
+  <div *ngIf="error" class="message error-msg">
+    {{ error }}
+    <button class="close-btn" (click)="dismissMessage()">×</button>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-section">
+    <div class="search-group">
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        (input)="filterGroups()"
+        placeholder="Search groups by name, tags, or creator..."
+        class="search-input"
+      >
+    </div>
+  </div>
+
+  <!-- Loading Indicator -->
+  <div *ngIf="isLoading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+  </div>
+
+  <!-- Create/Edit Form -->
+  <div *ngIf="showForm" class="form-overlay">
+    <div class="form-card">
+      <div class="form-header">
+        <h2>{{ editingGroup ? 'Edit Group' : 'Create New Group' }}</h2>
+        <button class="close-btn" (click)="cancelForm()">×</button>
+      </div>
+      
+      <form (ngSubmit)="saveGroup()" class="group-form">
+        <div class="form-group">
+          <label for="groupName">Group Name *</label>
+          <input 
+            type="text" 
+            id="groupName"
+            [(ngModel)]="formData.name" 
+            name="name"
+            required
+            placeholder="Enter group name"
+          >
+        </div>
+        
+        <div class="form-group">
+          <label for="subjectTags">Subject Tags *</label>
+          <input 
+            type="text" 
+            id="subjectTags"
+            [(ngModel)]="formData.subject_tags" 
+            name="subject_tags"
+            required
+            placeholder="Enter subjects (comma-separated, e.g., Mathematics, Physics, Chemistry)"
+          >
+          <small class="help-text">Separate multiple subjects with commas</small>
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" (click)="cancelForm()">
+            Cancel
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="isLoading">
+            {{ editingGroup ? 'Update' : 'Create' }} Group
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Groups List -->
+  <div *ngIf="!isLoading && !showForm" class="groups-grid">
+    <div *ngIf="filteredGroups.length === 0 && !isLoading" class="no-groups">
+      <div class="no-groups-icon">📚</div>
+      <h3>No study groups found</h3>
+      <p *ngIf="searchTerm">No groups match your search criteria.</p>
+      <p *ngIf="!searchTerm">Be the first to create a study group!</p>
+      <button 
+        *ngIf="!searchTerm && isLoggedIn()" 
+        class="btn-primary" 
+        (click)="showCreateForm()"
+      >
+        Create First Group
+      </button>
+    </div>
+
+    <div *ngFor="let group of filteredGroups" class="group-card">
+      <div class="group-header">
+        <h3>{{ group.name }}</h3>
+        <div class="group-actions" *ngIf="canEditGroup(group)">
+          <button class="action-btn edit-btn" (click)="showEditForm(group)" title="Edit group">
+            ✏️
+          </button>
+          <button class="action-btn delete-btn" (click)="deleteGroup(group)" title="Delete group">
+            🗑️
+          </button>
+        </div>
+      </div>
+      
+      <div class="group-content">
+        <div class="group-meta">
+          <span class="meta-item">
+            <strong>Creator:</strong> {{ group.created_by_username || 'Unknown' }}
+          </span>
+          <span class="meta-item">
+            <strong>Members:</strong> {{ group.members?.length || group.member_count || 0 }}
+          </span>
+          <span class="meta-item">
+            <strong>Created:</strong> {{ group.created_at | date:'short' }}
+          </span>
+        </div>
+        
+        <div class="subject-tags">
+          <span class="tag-label">Subjects:</span>
+          <div class="tags-container">
+            <span 
+              *ngFor="let tag of getSubjectTagsArray(group.subject_tags)" 
+              class="subject-tag"
+            >
+              {{ tag }}
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="group-footer">
+        <button 
+          *ngIf="isLoggedIn() && !isUserInGroup(group)" 
+          class="btn-secondary join-btn"
+        >
+          Join Group
+        </button>
+        <button 
+          *ngIf="isLoggedIn() && isUserInGroup(group)" 
+          class="btn-joined join-btn"
+          disabled
+        >
+          ✓ Joined{{ getUserRoleInGroup(group) === 'admin' ? ' (Admin)' : getUserRoleInGroup(group) === 'mentor' ? ' (Mentor)' : '' }}
+        </button>
+        <button 
+          *ngIf="!isLoggedIn()" 
+          class="btn-disabled join-btn"
+          disabled
+        >
+          Login to Join
+        </button>
+        <button class="btn-link view-btn">
+          View Details
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,108 @@
+/* General Navbar Styling */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0a192f;
+  color: #fff;
+  padding: 0.75rem 2rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Logo */
+.navbar-logo a {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #64ffda;
+  text-decoration: none;
+  letter-spacing: 0.5px;
+}
+
+/* Nav Links */
+.navbar-links {
+  display: flex;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar-links a {
+  color: #ccd6f6;
+  text-decoration: none;
+  font-size: 1rem;
+  transition: color 0.2s ease;
+}
+
+.navbar-links a:hover {
+  color: #64ffda;
+}
+
+/* Buttons */
+.navbar-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.btn-login,
+.btn-signup,
+.btn-logout {
+  border: none;
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-login {
+  background: transparent;
+  color: #64ffda;
+  border: 1px solid #64ffda;
+}
+
+.btn-login:hover {
+  background: #64ffda;
+  color: #0a192f;
+}
+
+.btn-signup {
+  background: #64ffda;
+  color: #0a192f;
+}
+
+.btn-signup:hover {
+  background: #52d3b0;
+}
+
+.btn-logout {
+  background: #64ffda;
+  color: #0a192f;
+}
+
+.btn-logout:hover {
+  background: #52d3b0;
+}
+
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem;
+  }
+
+  .navbar-links {
+    flex-direction: column;
+    width: 100%;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .navbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+    margin-top: 1rem;
+  }
+}

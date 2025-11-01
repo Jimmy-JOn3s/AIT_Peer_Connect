@@ -1,7 +1,9 @@
 from rest_framework import status
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework import generics
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
 from django.db import connection
 from django.db.models import Avg
@@ -16,6 +18,8 @@ from .serializers import (
 )
 
 
+@api_view(['GET'])
+@permission_classes([AllowAny])
 @api_view(['GET'])
 def ping(request):
     """Test API endpoint"""
@@ -54,7 +58,12 @@ def run_migrations(request):
 class UserListCreateView(generics.ListCreateAPIView):
     """List all users or create a new user"""
     queryset = User.objects.all()
-    
+    def get_permissions(self):
+        # Allow anyone to create a user (signup). Listing users requires authentication.
+        if self.request.method == 'POST':
+            return [AllowAny()]
+        return super().get_permissions()
+
     def get_serializer_class(self):
         if self.request.method == 'GET':
             return UserListSerializer
@@ -98,6 +107,29 @@ class StudyGroupListCreateView(generics.ListCreateAPIView):
     """List all study groups or create a new study group"""
     queryset = StudyGroup.objects.all()
     serializer_class = StudyGroupSerializer
+    
+    def get_permissions(self):
+        # Allow unauthenticated users to list groups, but require authentication to create
+        if self.request.method == 'POST':
+            return [IsAuthenticated()]
+        return super().get_permissions()
+
+    def perform_create(self, serializer):
+        # Set the creator based on the authenticated user (from JWT/auth middleware)
+        user = getattr(self.request, 'user', None)
+        if not user or not user.is_authenticated:
+            raise PermissionDenied("Authentication credentials were not provided.")
+        
+        # Save the group with the creator
+        group = serializer.save(created_by=user)
+        
+        # Automatically add the creator as an admin member of the group
+        from .models import GroupMember
+        GroupMember.objects.create(
+            user=user,
+            group=group,
+            role_in_group='admin'  # Creator gets admin role
+        )
 
 
 class StudyGroupDetailView(generics.RetrieveUpdateDestroyAPIView):
@@ -105,6 +137,36 @@ class StudyGroupDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = StudyGroup.objects.all()
     serializer_class = StudyGroupSerializer
     lookup_field = 'group_id'
+    
+    def get_permissions(self):
+        # Allow anyone to retrieve group details, but require authentication for update/delete
+        if self.request.method in ['PUT', 'PATCH', 'DELETE']:
+            return [IsAuthenticated()]
+        return super().get_permissions()
+    
+    def update(self, request, *args, **kwargs):
+        group = self.get_object()
+        user = getattr(request, 'user', None)
+        
+        if not user or not user.is_authenticated:
+            raise PermissionDenied("Authentication credentials were not provided.")
+            
+        if group.created_by != user:
+            raise PermissionDenied("You can only edit groups that you created.")
+            
+        return super().update(request, *args, **kwargs)
+    
+    def destroy(self, request, *args, **kwargs):
+        group = self.get_object()
+        user = getattr(request, 'user', None)
+        
+        if not user or not user.is_authenticated:
+            raise PermissionDenied("Authentication credentials were not provided.")
+            
+        if group.created_by != user:
+            raise PermissionDenied("You can only delete groups that you created.")
+            
+        return super().destroy(request, *args, **kwargs)
 
 
 # Group Member Views

@@ -51,7 +51,8 @@ class StudyGroupSerializer(serializers.ModelSerializer):
             'group_id', 'name', 'subject_tags', 'created_by', 'created_by_username',
             'member_count', 'created_at', 'updated_at'
         ]
-        read_only_fields = ['group_id', 'created_at', 'updated_at']
+        # created_by should be set server-side from the authenticated user (JWT)
+        read_only_fields = ['group_id', 'created_by', 'created_at', 'updated_at']
     
     def get_member_count(self, obj):
         """Get number of members in the group"""

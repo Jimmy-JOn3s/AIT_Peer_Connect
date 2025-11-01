@@ -1,0 +1,26 @@
+<nav class="navbar">
+  <div class="navbar-logo">
+    <a href="#">AIT Peer Connect</a>
+  </div>
+<ng-container *ngIf="isAuthenticated">
+  <ul class="navbar-links">
+
+    <li><a href="#">Dashboard</a></li>
+    <li><a routerLink="/groups">Groups</a></li>
+    <li><a href="#">Bookings</a></li>
+    <li><a href="#">Facilities</a></li>
+  </ul>
+</ng-container>
+
+<div class="navbar-actions">
+  <ng-container *ngIf="!isAuthenticated">
+    <button class="btn-login" routerLink="/login">Login</button>
+    <button class="btn-signup" routerLink="/signup">Sign Up</button>
+  </ng-container>
+
+  <ng-container *ngIf="isAuthenticated">
+    <button class="btn-logout" (click)="logout()">Logout</button>
+  </ng-container>
+</div>
+
+</nav>
