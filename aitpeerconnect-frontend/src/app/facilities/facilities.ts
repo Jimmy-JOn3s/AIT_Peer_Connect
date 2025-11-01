@@ -17,6 +17,11 @@ export class Facilities implements OnInit {
   facilities: Facility[] = [];
   filteredFacilities: Facility[] = [];
   availableFacilities: Facility[] = [];
+  // Pagination
+
+  Math = Math;
+  pageSize = 9;
+  currentPage = 1;
   isLoading = false;
   error = '';
   successMessage = '';
@@ -61,6 +66,7 @@ export class Facilities implements OnInit {
     this.facilityService.getFacilities().subscribe({
       next: (facilities) => {
         this.facilities = facilities;
+        this.currentPage = 1;
         this.filterFacilities();
         this.isLoading = false;
       },
@@ -76,6 +82,7 @@ export class Facilities implements OnInit {
     this.facilityService.getAvailableFacilities().subscribe({
       next: (response) => {
         this.availableFacilities = response.available_facilities;
+        this.currentPage = 1;
         this.filterFacilities();
       },
       error: (err) => {
@@ -109,7 +116,26 @@ export class Facilities implements OnInit {
     }
 
     this.filteredFacilities = filtered;
+    this.currentPage = 1;
   }
+
+  // Pagination helpers
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredFacilities.length / this.pageSize));
+  }
+
+  get pagedFacilities(): Facility[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.filteredFacilities.slice(start, start + this.pageSize);
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages) return;
+    this.currentPage = page;
+  }
+
+  prevPage(): void { this.goToPage(this.currentPage - 1); }
+  nextPage(): void { this.goToPage(this.currentPage + 1); }
 
   showCreateForm(): void {
     if (!this.isAdmin()) {

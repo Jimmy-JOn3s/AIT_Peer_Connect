@@ -98,7 +98,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let booking of bookings" class="booking-row">
+  <tr *ngFor="let booking of pagedBookings" class="booking-row">
           <td class="booking-id">#{{ booking.booking_id }}</td>
           <td class="facility-info">
             <div class="facility-name">{{ booking.facility_name }}</div>
@@ -149,6 +149,18 @@
         </tr>
       </tbody>
     </table>
+
+    <!-- Pagination Controls -->
+    <div class="pagination" *ngIf="bookings.length > pageSize">
+      <div class="pagination-info">
+        Showing {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(bookings.length, currentPage * pageSize) }} of {{ bookings.length }}
+      </div>
+      <div class="pagination-controls">
+        <button class="page-btn" (click)="prevPage()" [disabled]="currentPage === 1">Previous</button>
+        <button class="page-btn" *ngFor="let p of [].constructor(totalPages) | slice:0:totalPages; let i = index" (click)="goToPage(i + 1)" [class.active]="currentPage === (i + 1)">{{ i + 1 }}</button>
+        <button class="page-btn" (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
+      </div>
+    </div>
 
     <!-- Empty State -->
     <div *ngIf="bookings.length === 0" class="empty-state">

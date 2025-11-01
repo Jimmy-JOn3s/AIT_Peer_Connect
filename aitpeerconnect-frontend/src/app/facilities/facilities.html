@@ -218,7 +218,7 @@
       </button>
     </div>
 
-    <div *ngFor="let facility of filteredFacilities" class="facility-card">
+  <div *ngFor="let facility of pagedFacilities" class="facility-card">
       <div class="facility-header">
         <h3>{{ facility.name }}</h3>
         <div class="facility-actions" *ngIf="isAdmin()">
@@ -276,6 +276,17 @@
         <button class="btn-link view-btn" (click)="showFacilityDetails(facility)">
           View Details
         </button>
+      </div>
+    </div>
+    <!-- Pagination Controls -->
+    <div class="pagination" *ngIf="filteredFacilities.length > pageSize">
+      <div class="pagination-info">
+        Showing {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(filteredFacilities.length, currentPage * pageSize) }} of {{ filteredFacilities.length }}
+      </div>
+      <div class="pagination-controls">
+        <button class="page-btn" (click)="prevPage()" [disabled]="currentPage === 1">Previous</button>
+        <button class="page-btn" *ngFor="let p of [].constructor(totalPages) | slice:0:totalPages; let i = index" (click)="goToPage(i + 1)" [class.active]="currentPage === (i + 1)">{{ i + 1 }}</button>
+        <button class="page-btn" (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
       </div>
     </div>
   </div>

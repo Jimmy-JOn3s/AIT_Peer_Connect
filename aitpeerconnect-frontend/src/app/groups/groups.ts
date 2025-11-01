@@ -15,6 +15,10 @@ import { NavbarComponent } from '../navbar/navbar';
 export class Groups implements OnInit {
   studyGroups: StudyGroup[] = [];
   filteredGroups: StudyGroup[] = [];
+  // Pagination
+  Math=Math;
+  pageSize = 6;
+  currentPage = 1;
   isLoading = false;
   error = '';
   successMessage = '';
@@ -47,8 +51,9 @@ export class Groups implements OnInit {
     
     this.studyGroupService.getStudyGroups().subscribe({
       next: (groups) => {
-        this.studyGroups = groups;
-        this.loadMembersForAllGroups();
+  this.studyGroups = groups;
+  this.currentPage = 1;
+  this.loadMembersForAllGroups();
       },
       error: (err) => {
         this.error = 'Failed to load study groups. Please try again.';
@@ -60,7 +65,8 @@ export class Groups implements OnInit {
 
   loadMembersForAllGroups(): void {
     if (this.studyGroups.length === 0) {
-      this.filteredGroups = this.studyGroups;
+        this.filteredGroups = this.studyGroups;
+        this.currentPage = 1;
       this.isLoading = false;
       return;
     }
@@ -78,6 +84,7 @@ export class Groups implements OnInit {
         });
         
         this.filteredGroups = this.studyGroups;
+        this.currentPage = 1;
         this.isLoading = false;
       },
       error: (err) => {
@@ -92,6 +99,7 @@ export class Groups implements OnInit {
   filterGroups(): void {
     if (!this.searchTerm.trim()) {
       this.filteredGroups = this.studyGroups;
+      this.currentPage = 1;
       return;
     }
 
@@ -101,7 +109,26 @@ export class Groups implements OnInit {
       group.subject_tags.toLowerCase().includes(term) ||
       group.created_by_username?.toLowerCase().includes(term)
     );
+    this.currentPage = 1;
   }
+
+  // Pagination helpers
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredGroups.length / this.pageSize));
+  }
+
+  get pagedGroups(): StudyGroup[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.filteredGroups.slice(start, start + this.pageSize);
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages) return;
+    this.currentPage = page;
+  }
+
+  prevPage(): void { this.goToPage(this.currentPage - 1); }
+  nextPage(): void { this.goToPage(this.currentPage + 1); }
 
   showCreateForm(): void {
     this.editingGroup = null;

@@ -35,6 +35,11 @@ export class UserBookings implements OnInit {
     private bookingService: BookingService,
     private auth: Auth
   ) {}
+    Math = Math;
+  // Pagination
+  pageSize = 5;
+  upcomingPage = 1;
+  pastPage = 1;
 
   ngOnInit(): void {
     if (!this.auth.isLoggedIn()) {
@@ -52,6 +57,8 @@ export class UserBookings implements OnInit {
     this.bookingService.getMyBookings().subscribe({
       next: (response) => {
         this.bookings = response.bookings;
+        this.upcomingPage = 1;
+        this.pastPage = 1;
         this.filterBookings();
         this.isLoading = false;
       },
@@ -85,7 +92,34 @@ export class UserBookings implements OnInit {
     filtered.sort((a, b) => new Date(b.start_time).getTime() - new Date(a.start_time).getTime());
 
     this.filteredBookings = filtered;
+    this.upcomingPage = 1;
+    this.pastPage = 1;
   }
+
+  // Pagination helpers for upcoming/past
+  get upcomingTotalPages(): number {
+    return Math.max(1, Math.ceil(this.getUpcomingBookings().length / this.pageSize));
+  }
+
+  get pastTotalPages(): number {
+    return Math.max(1, Math.ceil(this.getPastBookings().length / this.pageSize));
+  }
+
+  goToUpcomingPage(page: number): void {
+    if (page < 1 || page > this.upcomingTotalPages) return;
+    this.upcomingPage = page;
+  }
+
+  goToPastPage(page: number): void {
+    if (page < 1 || page > this.pastTotalPages) return;
+    this.pastPage = page;
+  }
+
+  prevUpcoming(): void { this.goToUpcomingPage(this.upcomingPage - 1); }
+  nextUpcoming(): void { this.goToUpcomingPage(this.upcomingPage + 1); }
+
+  prevPast(): void { this.goToPastPage(this.pastPage - 1); }
+  nextPast(): void { this.goToPastPage(this.pastPage + 1); }
 
   cancelBooking(booking: Booking): void {
     if (!booking.booking_id) {

@@ -62,7 +62,7 @@
       <h2>Upcoming Bookings</h2>
       <div class="bookings-grid">
         <div 
-          *ngFor="let booking of getUpcomingBookings()" 
+          *ngFor="let booking of getUpcomingBookings().slice((upcomingPage - 1) * pageSize, upcomingPage * pageSize)" 
           class="booking-card upcoming"
         >
           <div class="booking-header">
@@ -110,6 +110,17 @@
           </div>
         </div>
       </div>
+      <!-- Upcoming pagination -->
+      <div class="pagination" *ngIf="getUpcomingBookings().length > pageSize">
+        <div class="pagination-info">
+          Showing {{ (upcomingPage - 1) * pageSize + 1 }} - {{ Math.min(getUpcomingBookings().length, upcomingPage * pageSize) }} of {{ getUpcomingBookings().length }}
+        </div>
+        <div class="pagination-controls">
+          <button class="page-btn" (click)="prevUpcoming()" [disabled]="upcomingPage === 1">Previous</button>
+          <button class="page-btn" *ngFor="let p of [].constructor(upcomingTotalPages) | slice:0:upcomingTotalPages; let i = index" (click)="goToUpcomingPage(i + 1)" [class.active]="upcomingPage === (i + 1)">{{ i + 1 }}</button>
+          <button class="page-btn" (click)="nextUpcoming()" [disabled]="upcomingPage === upcomingTotalPages">Next</button>
+        </div>
+      </div>
     </div>
 
     <!-- Past Bookings -->
@@ -117,7 +128,7 @@
       <h2>Past Bookings</h2>
       <div class="bookings-grid">
         <div 
-          *ngFor="let booking of getPastBookings()" 
+          *ngFor="let booking of getPastBookings().slice((pastPage - 1) * pageSize, pastPage * pageSize)" 
           class="booking-card past-booking"
         >
           <div class="booking-header">
@@ -148,6 +159,17 @@
                  '📝 ' + getStatusLabel(booking.status) }}
             </span>
           </div>
+        </div>
+      </div>
+      <!-- Past pagination -->
+      <div class="pagination" *ngIf="getPastBookings().length > pageSize">
+        <div class="pagination-info">
+          Showing {{ (pastPage - 1) * pageSize + 1 }} - {{ Math.min(getPastBookings().length, pastPage * pageSize) }} of {{ getPastBookings().length }}
+        </div>
+        <div class="pagination-controls">
+          <button class="page-btn" (click)="prevPast()" [disabled]="pastPage === 1">Previous</button>
+          <button class="page-btn" *ngFor="let p of [].constructor(pastTotalPages) | slice:0:pastTotalPages; let i = index" (click)="goToPastPage(i + 1)" [class.active]="pastPage === (i + 1)">{{ i + 1 }}</button>
+          <button class="page-btn" (click)="nextPast()" [disabled]="pastPage === pastTotalPages">Next</button>
         </div>
       </div>
     </div>

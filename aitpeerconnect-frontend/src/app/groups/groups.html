@@ -238,7 +238,7 @@
       </button>
     </div>
 
-    <div *ngFor="let group of filteredGroups" class="group-card">
+  <div *ngFor="let group of pagedGroups" class="group-card">
       <div class="group-header">
         <h3>{{ group.name }}</h3>
         <div class="group-actions" *ngIf="canEditGroup(group)">
@@ -306,6 +306,17 @@
         <button class="btn-link view-btn" (click)="showGroupDetails(group)">
           View Details
         </button>
+      </div>
+    </div>
+    <!-- Pagination Controls -->
+    <div class="pagination" *ngIf="filteredGroups.length > pageSize">
+      <div class="pagination-info">
+        Showing {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(filteredGroups.length, currentPage * pageSize) }} of {{ filteredGroups.length }}
+      </div>
+      <div class="pagination-controls">
+        <button class="page-btn" (click)="prevPage()" [disabled]="currentPage === 1">Previous</button>
+        <button class="page-btn" *ngFor="let p of [].constructor(totalPages) | slice:0:totalPages; let i = index" (click)="goToPage(i + 1)" [class.active]="currentPage === (i + 1)">{{ i + 1 }}</button>
+        <button class="page-btn" (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
       </div>
     </div>
   </div>
