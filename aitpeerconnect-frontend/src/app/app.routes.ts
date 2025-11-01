@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './auth/auth-guard';
 import { loginGuard } from './auth/login/login-guard';
+import { adminGuard } from './auth/admin-guard';
 
 export const routes: Routes = [
   {
@@ -32,6 +33,21 @@ export const routes: Routes = [
     path: 'groups',
     loadComponent: () => import('./groups/groups').then(m => m.Groups),
     canActivate: [authGuard] // show groups only if logged in
+  },
+  {
+    path: 'facilities',
+    loadComponent: () => import('./facilities/facilities').then(m => m.Facilities),
+    canActivate: [authGuard] // show facilities only if logged in
+  },
+  {
+    path: 'my-bookings',
+    loadComponent: () => import('./user-bookings/user-bookings').then(m => m.UserBookings),
+    canActivate: [authGuard] // show bookings only if logged in
+  },
+  {
+    path: 'admin/bookings',
+    loadComponent: () => import('./admin-bookings/admin-bookings').then(m => m.AdminBookingsComponent),
+    canActivate: [adminGuard] // show admin bookings only if admin
   },
 
   { path: '**', redirectTo: 'landing' } // fallback

@@ -90,6 +90,138 @@
     </div>
   </div>
 
+  <!-- Group Details Modal -->
+  <div *ngIf="showDetailsModal && selectedGroup" class="form-overlay">
+    <div class="details-modal">
+      <div class="modal-header">
+        <h2>{{ selectedGroup.name }}</h2>
+        <button class="close-btn" (click)="closeDetailsModal()">×</button>
+      </div>
+      
+      <div class="modal-content">
+        <!-- Basic Information -->
+        <div class="details-section">
+          <h3>Group Information</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Group Name:</label>
+              <span>{{ selectedGroup.name }}</span>
+            </div>
+            <div class="info-item">
+              <label>Creator:</label>
+              <span>{{ selectedGroup.created_by_username || 'Unknown' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Total Members:</label>
+              <span>{{ selectedGroup.members?.length || selectedGroup.member_count || 0 }}</span>
+            </div>
+            <div class="info-item">
+              <label>Created:</label>
+              <span>{{ formatDate(selectedGroup.created_at || '') }}</span>
+            </div>
+            <div class="info-item full-width">
+              <label>Subject Tags:</label>
+              <div class="tags-container">
+                <span 
+                  *ngFor="let tag of getSubjectTagsArray(selectedGroup.subject_tags)" 
+                  class="subject-tag"
+                >
+                  {{ tag }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Members Section -->
+        <div class="details-section" *ngIf="selectedGroup.members && selectedGroup.members.length > 0">
+          <h3>Group Members ({{ selectedGroup.members.length }})</h3>
+          
+          <!-- Admins -->
+          <div *ngIf="getMembersByRole(selectedGroup, 'admin').length > 0" class="member-role-section">
+            <h4>Administrators</h4>
+            <div class="members-list">
+              <div 
+                *ngFor="let member of getMembersByRole(selectedGroup, 'admin')" 
+                class="member-item admin-member"
+              >
+                <span class="member-name">{{ member.username }}</span>
+                <span class="member-badge admin-badge">Admin</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mentors -->
+          <div *ngIf="getMembersByRole(selectedGroup, 'mentor').length > 0" class="member-role-section">
+            <h4>Mentors</h4>
+            <div class="members-list">
+              <div 
+                *ngFor="let member of getMembersByRole(selectedGroup, 'mentor')" 
+                class="member-item mentor-member"
+              >
+                <span class="member-name">{{ member.username }}</span>
+                <span class="member-badge mentor-badge">Mentor</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Regular Members -->
+          <div *ngIf="getMembersByRole(selectedGroup, 'member').length > 0" class="member-role-section">
+            <h4>Members</h4>
+            <div class="members-list">
+              <div 
+                *ngFor="let member of getMembersByRole(selectedGroup, 'member')" 
+                class="member-item regular-member"
+              >
+                <span class="member-name">{{ member.username }}</span>
+                <span class="member-badge member-badge-regular">Member</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- No Members Message -->
+        <div *ngIf="!selectedGroup.members || selectedGroup.members.length === 0" class="details-section">
+          <h3>Members</h3>
+          <div class="no-members">
+            <p>No member information available.</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button 
+          *ngIf="canJoinGroup(selectedGroup)" 
+          class="btn-primary"
+          (click)="joinGroup(selectedGroup)"
+          [disabled]="isLoading"
+        >
+          <span *ngIf="!isLoading">Join This Group</span>
+          <span *ngIf="isLoading">Joining...</span>
+        </button>
+        <button 
+          *ngIf="canLeaveGroup(selectedGroup)" 
+          class="btn-warning"
+          (click)="leaveGroup(selectedGroup)"
+          [disabled]="isLoading"
+        >
+          <span *ngIf="!isLoading">Leave Group</span>
+          <span *ngIf="isLoading">Leaving...</span>
+        </button>
+        <button 
+          *ngIf="canEditGroup(selectedGroup)" 
+          class="btn-secondary" 
+          (click)="showEditForm(selectedGroup); closeDetailsModal()"
+        >
+          Edit Group
+        </button>
+        <button class="btn-link" (click)="closeDetailsModal()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Groups List -->
   <div *ngIf="!isLoading && !showForm" class="groups-grid">
     <div *ngIf="filteredGroups.length === 0 && !isLoading" class="no-groups">
@@ -147,15 +279,20 @@
       
       <div class="group-footer">
         <button 
-          *ngIf="isLoggedIn() && !isUserInGroup(group)" 
+          *ngIf="canJoinGroup(group)" 
           class="btn-secondary join-btn"
+          (click)="joinGroup(group)"
+          [disabled]="isLoading"
         >
-          Join Group
+          <span *ngIf="!isLoading">Join Group</span>
+          <span *ngIf="isLoading">Joining...</span>
         </button>
         <button 
-          *ngIf="isLoggedIn() && isUserInGroup(group)" 
+          *ngIf="isUserInGroup(group)" 
           class="btn-joined join-btn"
-          disabled
+          (click)="leaveGroup(group)"
+          [disabled]="isLoading"
+          title="Click to leave group"
         >
           ✓ Joined{{ getUserRoleInGroup(group) === 'admin' ? ' (Admin)' : getUserRoleInGroup(group) === 'mentor' ? ' (Mentor)' : '' }}
         </button>
@@ -166,7 +303,7 @@
         >
           Login to Join
         </button>
-        <button class="btn-link view-btn">
+        <button class="btn-link view-btn" (click)="showGroupDetails(group)">
           View Details
         </button>
       </div>

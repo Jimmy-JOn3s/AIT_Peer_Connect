@@ -1,0 +1,132 @@
+<!-- Booking Modal -->
+<div *ngIf="isVisible && facility" class="form-overlay">
+  <div class="form-card booking-modal">
+    <div class="form-header">
+      <h2>Book {{ facility.name }}</h2>
+      <button class="close-btn" (click)="closeForm()">×</button>
+    </div>
+    
+    <!-- Success/Error Messages -->
+    <div *ngIf="successMessage" class="message success-msg">
+      {{ successMessage }}
+      <button class="close-btn" (click)="dismissMessage()">×</button>
+    </div>
+    
+    <div *ngIf="error" class="message error-msg">
+      {{ error }}
+      <button class="close-btn" (click)="dismissMessage()">×</button>
+    </div>
+    
+    <form (ngSubmit)="submitBooking()">
+      <div class="facility-info">
+        <div class="info-item">
+          <strong>Type:</strong> {{ getFacilityTypeLabel(facility.type) }}
+        </div>
+        <div class="info-item">
+          <strong>Capacity:</strong> {{ facility.capacity }} people
+        </div>
+        <div class="info-item">
+          <strong>Location:</strong> {{ facility.location }}
+        </div>
+      </div>
+
+      <!-- Group Selection -->
+      <div class="form-group">
+        <label for="groupSelect">Select Group *</label>
+        <select 
+          id="groupSelect"
+          [(ngModel)]="bookingFormData.selected_group_id" 
+          name="group"
+          required
+          class="form-select"
+        >
+          <option value="">Choose a group to book for...</option>
+          <option *ngFor="let group of userManagedGroups" [value]="group.group_id">
+            {{ group.name }} ({{ group.subject_tags }})
+          </option>
+        </select>
+        <small class="form-help">
+          You can only book facilities for groups where you are an admin or mentor.
+          <span *ngIf="userManagedGroups.length === 0" class="no-groups-warning">
+            You don't have admin/mentor access to any groups. 
+            <a href="/groups" target="_blank">Join or create a group</a> first.
+          </span>
+        </small>
+      </div>
+
+      <div class="booking-form-grid">
+        <!-- Start Date & Time -->
+        <div class="form-group">
+          <label for="startDate">Start Date *</label>
+          <input 
+            type="date" 
+            id="startDate"
+            [(ngModel)]="bookingFormData.start_date" 
+            name="start_date"
+            required
+            [min]="getCurrentDateString()"
+            (change)="onStartDateChange()"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="startTime">Start Time *</label>
+          <input 
+            type="time" 
+            id="startTime"
+            [(ngModel)]="bookingFormData.start_time" 
+            name="start_time"
+            required
+            step="3600"
+            (change)="onStartTimeChange()"
+          >
+          <small class="form-help">Must be on the hour (e.g., 9:00, 10:00)</small>
+        </div>
+
+        <!-- End Date & Time (Read-only - Auto-calculated) -->
+        <div class="form-group">
+          <label for="endDate">End Date (Auto-calculated)</label>
+          <input 
+            type="date" 
+            id="endDate"
+            [(ngModel)]="bookingFormData.end_date" 
+            name="end_date"
+            readonly
+            class="readonly-field"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="endTime">End Time (Auto-calculated)</label>
+          <input 
+            type="time" 
+            id="endTime"
+            [(ngModel)]="bookingFormData.end_time" 
+            name="end_time"
+            readonly
+            class="readonly-field"
+          >
+          <small class="form-help">Automatically set to 2 hours after start time</small>
+        </div>
+      </div>
+
+      <div class="booking-notes">
+        <p><strong>Note:</strong> Your booking will be pending approval. You'll receive a notification once it's confirmed.</p>
+        <p><strong>Group Booking:</strong> This booking will be made on behalf of the selected group. All group members will be able to see this booking.</p>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="closeForm()">
+          Cancel
+        </button>
+        <button 
+          type="submit" 
+          class="btn-primary" 
+          [disabled]="isLoading || !bookingFormData.selected_group_id"
+        >
+          {{ isLoading ? 'Creating Booking...' : 'Book Facility' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

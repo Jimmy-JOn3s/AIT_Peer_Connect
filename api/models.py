@@ -93,7 +93,7 @@ class Booking(models.Model):
     booking_id = models.AutoField(primary_key=True)
     facility = models.ForeignKey(Facility, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    group = models.ForeignKey(StudyGroup, on_delete=models.SET_NULL, null=True, blank=True)
+    group = models.ForeignKey(StudyGroup, on_delete=models.CASCADE)
     start_time = models.DateTimeField()
     end_time = models.DateTimeField()
     status = models.CharField(max_length=20, choices=[
@@ -105,11 +105,56 @@ class Booking(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def clean(self):
+        """Validate booking constraints"""
+        from django.core.exceptions import ValidationError
+        from django.utils import timezone
+        
+        # Ensure end time is after start time
+        if self.end_time <= self.start_time:
+            raise ValidationError("End time must be after start time.")
+        
+        # Enforce 2-hour booking slots
+        duration = self.end_time - self.start_time
+        if duration.total_seconds() != 2 * 60 * 60:  # Exactly 2 hours in seconds
+            raise ValidationError("Bookings must be exactly 2 hours long.")
+        
+        # Ensure start time is not in the past
+        if self.start_time < timezone.now():
+            raise ValidationError("Cannot create bookings in the past.")
+        
+        # Check for overlapping bookings
+        overlapping_bookings = Booking.objects.filter(
+            facility=self.facility,
+            status__in=['pending', 'confirmed']
+        ).exclude(booking_id=self.booking_id)  # Exclude current booking for updates
+        
+        for booking in overlapping_bookings:
+            # Check if there's any overlap
+            if (self.start_time < booking.end_time and self.end_time > booking.start_time):
+                raise ValidationError(
+                    f"This time slot overlaps with an existing booking from "
+                    f"{booking.start_time.strftime('%Y-%m-%d %H:%M')} to "
+                    f"{booking.end_time.strftime('%Y-%m-%d %H:%M')}."
+                )
+    
+    def save(self, *args, **kwargs):
+        """Override save to call clean validation"""
+        self.clean()
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.facility.name} - {self.start_time.strftime('%Y-%m-%d %H:%M')}"
 
     class Meta:
         ordering = ['start_time']
+        # Add database-level constraint for non-overlapping bookings
+        constraints = [
+            models.CheckConstraint(
+                check=models.Q(end_time__gt=models.F('start_time')),
+                name='booking_end_after_start'
+            )
+        ]
 
 
 class Notification(models.Model):

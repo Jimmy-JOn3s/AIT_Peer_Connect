@@ -38,6 +38,23 @@
   color: #64ffda;
 }
 
+/* Admin Link */
+.admin-link {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24) !important;
+  color: white !important;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.admin-link:hover {
+  background: linear-gradient(135deg, #ee5a24, #ff6b6b) !important;
+  transform: translateY(-1px);
+  color: white !important;
+}
+
 /* Buttons */
 .navbar-actions {
   display: flex;

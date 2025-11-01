@@ -85,7 +85,28 @@ export class StudyGroupService {
 
   // Get group members for a specific group
   getGroupMembers(groupId: number): Observable<{group: string, members: GroupMember[], count: number}> {
-    return this.http.get<{group: string, members: GroupMember[], count: number}>(`/api/groups/${groupId}/members`, {
+    return this.http.get<{group: string, members: GroupMember[], count: number}>(`/api/groups/${groupId}/members/`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  // Join a study group
+  joinGroup(groupId: number): Observable<{message: string, membership: GroupMember}> {
+    return this.http.post<{message: string, membership: GroupMember}>(`/api/groups/${groupId}/join/`, {}, {
+      headers: this.getHeaders()
+    });
+  }
+
+  // Leave a study group
+  leaveGroup(groupId: number): Observable<{message: string}> {
+    return this.http.post<{message: string}>(`/api/groups/${groupId}/leave/`, {}, {
+      headers: this.getHeaders()
+    });
+  }
+
+  // Check if current user is a member of a group
+  checkMembership(groupId: number): Observable<{is_member: boolean, membership: GroupMember | null}> {
+    return this.http.get<{is_member: boolean, membership: GroupMember | null}>(`/api/groups/${groupId}/membership/`, {
       headers: this.getHeaders()
     });
   }

@@ -7,8 +7,9 @@
 
     <li><a href="#">Dashboard</a></li>
     <li><a routerLink="/groups">Groups</a></li>
-    <li><a href="#">Bookings</a></li>
-    <li><a href="#">Facilities</a></li>
+    <li><a routerLink="/facilities">Facilities</a></li>
+    <li><a routerLink="/my-bookings">My Bookings</a></li>
+    <li *ngIf="isAdmin"><a routerLink="/admin/bookings" class="admin-link">Admin Bookings</a></li>
   </ul>
 </ng-container>
 

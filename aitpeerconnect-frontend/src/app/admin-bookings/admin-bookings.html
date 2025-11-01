@@ -1,0 +1,161 @@
+    <app-navbar></app-navbar>
+<div class="admin-bookings-container">
+  <div class="admin-header">
+    <h2>Admin - Manage All Bookings</h2>
+    <div class="admin-stats">
+      <span class="stats-item">
+        <strong>Total Bookings:</strong> {{ totalBookings }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="message" class="message" [ngClass]="messageType === 'success' ? 'success-msg' : 'error-msg'">
+    <span>{{ message }}</span>
+    <button class="close-btn" (click)="closeMessage()">×</button>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-card">
+    <h3>Filter Bookings</h3>
+    <div class="filters-grid">
+      <div class="filter-group">
+        <label for="status-filter">Status</label>
+        <select id="status-filter" [(ngModel)]="filters.status" class="form-select">
+          <option *ngFor="let status of statusOptions" [value]="status.value">
+            {{ status.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="facility-filter">Facility</label>
+        <select id="facility-filter" [(ngModel)]="filters.facility_id" class="form-select">
+          <option value="">All Facilities</option>
+          <option *ngFor="let facility of facilities" [value]="facility.facility_id">
+            {{ facility.name }} ({{ facility.type }})
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="group-filter">Group</label>
+        <select id="group-filter" [(ngModel)]="filters.group_id" class="form-select">
+          <option value="">All Groups</option>
+          <option *ngFor="let group of groups" [value]="group.group_id">
+            {{ group.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="from-date">From Date</label>
+        <input 
+          type="date" 
+          id="from-date"
+          [(ngModel)]="filters.from_date" 
+          class="form-input"
+        >
+      </div>
+
+      <div class="filter-group">
+        <label for="to-date">To Date</label>
+        <input 
+          type="date" 
+          id="to-date"
+          [(ngModel)]="filters.to_date" 
+          class="form-input"
+        >
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn btn-primary" (click)="applyFilters()">Apply Filters</button>
+        <button class="btn btn-secondary" (click)="clearFilters()">Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="loading" class="loading-spinner">
+    <div class="spinner"></div>
+    <span>Loading bookings...</span>
+  </div>
+
+  <!-- Bookings Table -->
+  <div *ngIf="!loading" class="bookings-table-container">
+    <table class="bookings-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Facility</th>
+          <th>User</th>
+          <th>Group</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let booking of bookings" class="booking-row">
+          <td class="booking-id">#{{ booking.booking_id }}</td>
+          <td class="facility-info">
+            <div class="facility-name">{{ booking.facility_name }}</div>
+            <div class="facility-type">{{ booking.facility_type }}</div>
+          </td>
+          <td class="user-name">{{ booking.user_name }}</td>
+          <td class="group-name">{{ booking.group_name }}</td>
+          <td class="booking-date">{{ formatDate(booking.start_time) }}</td>
+          <td class="booking-time">
+            {{ formatTime(booking.start_time) }} - {{ formatTime(booking.end_time) }}
+          </td>
+          <td class="booking-status">
+            <span class="status-badge" [ngClass]="getStatusClass(booking.status)">
+              {{ booking.status | titlecase }}
+            </span>
+          </td>
+          <td class="created-date">{{ formatDateTime(booking.created_at) }}</td>
+          <td class="actions">
+            <div class="action-buttons">
+              <button 
+                *ngIf="booking.status === 'pending'" 
+                class="btn btn-sm btn-success"
+                (click)="updateBookingStatus(booking.booking_id, 'confirmed')"
+                title="Approve booking"
+              >
+                Approve
+              </button>
+              
+              <button 
+                *ngIf="booking.status === 'pending' || booking.status === 'confirmed'" 
+                class="btn btn-sm btn-danger"
+                (click)="updateBookingStatus(booking.booking_id, 'cancelled')"
+                title="Cancel booking"
+              >
+                Cancel
+              </button>
+              
+              <button 
+                *ngIf="booking.status === 'confirmed'" 
+                class="btn btn-sm btn-info"
+                (click)="updateBookingStatus(booking.booking_id, 'completed')"
+                title="Mark as completed"
+              >
+                Complete
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty State -->
+    <div *ngIf="bookings.length === 0" class="empty-state">
+      <div class="empty-icon">📅</div>
+      <h3>No Bookings Found</h3>
+      <p>There are no bookings matching your current filters.</p>
+      <button class="btn btn-primary" (click)="clearFilters()">Show All Bookings</button>
+    </div>
+  </div>
+</div>

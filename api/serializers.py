@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth.hashers import make_password
 from .models import User, StudyGroup, GroupMember, Facility, Booking, Notification, AuditLog, Feedback
-
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 class UserSerializer(serializers.ModelSerializer):
     """Serializer for User model"""
@@ -111,7 +111,7 @@ class BookingSerializer(serializers.ModelSerializer):
             'group', 'group_name', 'start_time', 'end_time', 'duration_hours',
             'status', 'created_at', 'updated_at'
         ]
-        read_only_fields = ['booking_id', 'created_at', 'updated_at']
+        read_only_fields = ['booking_id', 'user', 'created_at', 'updated_at']
     
     def get_duration_hours(self, obj):
         """Calculate booking duration in hours"""
@@ -119,29 +119,56 @@ class BookingSerializer(serializers.ModelSerializer):
         return round(duration.total_seconds() / 3600, 2)
     
     def validate(self, data):
-        """Validate booking times and conflicts"""
+        """Validate booking times, conflicts, and group membership"""
+        from django.utils import timezone
+        
         start_time = data.get('start_time')
         end_time = data.get('end_time')
         facility = data.get('facility')
+        group = data.get('group')
         
         # Check if end time is after start time
         if end_time <= start_time:
             raise serializers.ValidationError("End time must be after start time.")
         
-        # Check for conflicts (excluding current booking if updating)
-        conflicts = Booking.objects.filter(
+        # Validate group is required
+        if not group:
+            raise serializers.ValidationError("A group must be selected for the booking.")
+        
+        # Ensure start time is not in the past
+        if start_time < timezone.now():
+            raise serializers.ValidationError("Cannot create bookings in the past.")
+        
+        # Enforce exactly 2-hour booking slots
+        duration = end_time - start_time
+        if duration.total_seconds() != 2 * 60 * 60:  # Exactly 2 hours
+            raise serializers.ValidationError("Bookings must be exactly 2 hours long.")
+        
+        # Validate start time is on the hour (optional - for cleaner scheduling)
+        if start_time.minute != 0 or start_time.second != 0:
+            raise serializers.ValidationError("Booking start time must be on the hour (e.g., 9:00, 10:00, etc.).")
+        
+        # Check for overlapping bookings with more thorough validation
+        overlapping_bookings = Booking.objects.filter(
             facility=facility,
-            status__in=['confirmed', 'pending'],
-            start_time__lt=end_time,
-            end_time__gt=start_time
+            status__in=['confirmed', 'pending']
         )
         
         # Exclude current booking if this is an update
         if self.instance:
-            conflicts = conflicts.exclude(pk=self.instance.pk)
+            overlapping_bookings = overlapping_bookings.exclude(booking_id=self.instance.booking_id)
         
-        if conflicts.exists():
-            raise serializers.ValidationError("This time slot conflicts with an existing booking.")
+        # Check each booking for overlap
+        for booking in overlapping_bookings:
+            if (start_time < booking.end_time and end_time > booking.start_time):
+                raise serializers.ValidationError({
+                    'non_field_errors': [
+                        f"This time slot overlaps with an existing booking from "
+                        f"{booking.start_time.strftime('%Y-%m-%d %H:%M')} to "
+                        f"{booking.end_time.strftime('%Y-%m-%d %H:%M')} "
+                        f"by {booking.user.username} for group '{booking.group.name}'."
+                    ]
+                })
         
         return data
 
@@ -211,3 +238,21 @@ class BookingListSerializer(serializers.ModelSerializer):
             'booking_id', 'facility_name', 'user_username', 
             'start_time', 'end_time', 'status'
         ]
+
+
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    @classmethod
+    def get_token(cls, user):
+        # Get default token
+        token = super().get_token(user)
+
+        # Add custom claims
+        token['role'] = getattr(user, 'role', None)
+
+        return token
+
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        # Also include role in response body
+        data['role'] = getattr(self.user, 'role', None)
+        return data

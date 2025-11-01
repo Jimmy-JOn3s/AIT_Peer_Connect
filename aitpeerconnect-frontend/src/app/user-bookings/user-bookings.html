@@ -1,0 +1,155 @@
+<app-navbar></app-navbar>
+<div class="bookings-container">
+  <!-- Header -->
+  <div class="bookings-header">
+    <h1>My Bookings</h1>
+    <div class="header-stats">
+      <span class="stat-item">Total: {{ bookings.length }}</span>
+      <span class="stat-item">Showing: {{ filteredBookings.length }}</span>
+    </div>
+  </div>
+
+  <!-- Success/Error Messages -->
+  <div *ngIf="successMessage" class="message success-msg">
+    {{ successMessage }}
+    <button class="close-btn" (click)="dismissMessage()">×</button>
+  </div>
+  
+  <div *ngIf="error" class="message error-msg">
+    {{ error }}
+    <button class="close-btn" (click)="dismissMessage()">×</button>
+  </div>
+
+  <!-- Search and Filter Section -->
+  <div class="search-section">
+    <div class="search-group">
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        (input)="onSearchChange()"
+        placeholder="Search bookings by facility name, date, or status..."
+        class="search-input"
+      >
+    </div>
+    
+    <div class="filter-group">
+      <select [(ngModel)]="filterByStatus" (change)="onStatusFilterChange()" class="filter-select">
+        <option *ngFor="let status of statusOptions" [value]="status.value">
+          {{ status.label }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading Indicator -->
+  <div *ngIf="isLoading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading your bookings...</p>
+  </div>
+
+  <!-- Bookings List -->
+  <div *ngIf="!isLoading" class="bookings-content">
+    <!-- No Bookings State -->
+    <div *ngIf="filteredBookings.length === 0 && !isLoading" class="no-bookings">
+      <div class="no-bookings-icon">📅</div>
+      <h3>{{ bookings.length === 0 ? 'No bookings yet' : 'No bookings found' }}</h3>
+      <p *ngIf="searchTerm || filterByStatus">No bookings match your search criteria.</p>
+      <p *ngIf="bookings.length === 0">You haven't made any facility bookings yet.</p>
+    </div>
+
+    <!-- Upcoming Bookings -->
+    <div *ngIf="hasUpcomingBookings()" class="bookings-section">
+      <h2>Upcoming Bookings</h2>
+      <div class="bookings-grid">
+        <div 
+          *ngFor="let booking of getUpcomingBookings()" 
+          class="booking-card upcoming"
+        >
+          <div class="booking-header">
+            <h3>{{ booking.facility_name }}</h3>
+            <span class="booking-status" [ngClass]="getStatusClass(booking.status)">
+              {{ getStatusLabel(booking.status) }}
+            </span>
+          </div>
+          
+          <div class="booking-content">
+            <div class="booking-meta">
+            <div class="meta-item">
+            <strong>📅 Date:</strong> {{ booking.start_time | date: 'mediumDate' }}
+            </div>
+
+              <div class="meta-item">
+                <strong>🕒 Duration:</strong> {{ formatDuration(booking) }}
+              </div>
+            <div class="meta-item">
+            <strong>🕐 Start:</strong> {{ booking.start_time | date: 'shortTime' }}
+            </div>
+            <div class="meta-item">
+            <strong>🕕 End:</strong> {{ booking.end_time | date: 'shortTime' }}
+            </div>
+              <div class="meta-item" *ngIf="booking.group_name">
+                <strong>👥 Group:</strong> {{ booking.group_name }}
+              </div>
+            </div>
+          </div>
+          
+          <div class="booking-footer">
+            <button 
+              *ngIf="canCancelBooking(booking)" 
+              class="btn-warning cancel-btn"
+              (click)="cancelBooking(booking)"
+              [disabled]="isLoading"
+            >
+              Cancel Booking
+            </button>
+            <span *ngIf="!canCancelBooking(booking)" class="cannot-cancel">
+              {{ booking.status === 'cancelled' ? 'Cancelled' : 
+                 booking.status === 'completed' ? 'Completed' : 
+                 'Cannot cancel' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Past Bookings -->
+    <div *ngIf="hasPastBookings()" class="bookings-section">
+      <h2>Past Bookings</h2>
+      <div class="bookings-grid">
+        <div 
+          *ngFor="let booking of getPastBookings()" 
+          class="booking-card past-booking"
+        >
+          <div class="booking-header">
+            <h3>{{ booking.facility_name }}</h3>
+            <span class="booking-status" [ngClass]="getStatusClass(booking.status)">
+              {{ getStatusLabel(booking.status) }}
+            </span>
+          </div>
+          
+          <div class="booking-content">
+            <div class="booking-meta">
+              <div class="meta-item">
+                <strong>📅 Date:</strong> {{ formatDate(booking.start_time) }}
+              </div>
+              <div class="meta-item">
+                <strong>🕒 Duration:</strong> {{ formatDuration(booking) }}
+              </div>
+              <div class="meta-item" *ngIf="booking.group_name">
+                <strong>👥 Group:</strong> {{ booking.group_name }}
+              </div>
+            </div>
+          </div>
+          
+          <div class="booking-footer">
+            <span class="past-booking-note">
+              {{ booking.status === 'completed' ? '✅ Completed' : 
+                 booking.status === 'cancelled' ? '❌ Cancelled' : 
+                 '📝 ' + getStatusLabel(booking.status) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -28,6 +28,10 @@ export class Groups implements OnInit {
     subject_tags: ''
   };
 
+  // View details modal
+  showDetailsModal = false;
+  selectedGroup: StudyGroup | null = null;
+
   constructor(
     private studyGroupService: StudyGroupService,
     private auth: Auth
@@ -237,5 +241,132 @@ export class Groups implements OnInit {
     }
     const membership = group.members.find(member => member.user === currentUserId);
     return membership ? membership.role_in_group : null;
+  }
+
+  showGroupDetails(group: StudyGroup): void {
+    this.selectedGroup = group;
+    this.showDetailsModal = true;
+    this.error = '';
+    this.successMessage = '';
+  }
+
+  closeDetailsModal(): void {
+    this.showDetailsModal = false;
+    this.selectedGroup = null;
+  }
+
+  formatDate(dateString: string): string {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  getMembersByRole(group: StudyGroup, role: string): GroupMember[] {
+    if (!group.members) return [];
+    return group.members.filter(member => member.role_in_group === role);
+  }
+
+  joinGroup(group: StudyGroup): void {
+    if (!this.isLoggedIn()) {
+      this.error = 'You must be logged in to join a group.';
+      return;
+    }
+
+    if (this.isUserInGroup(group)) {
+      this.error = 'You are already a member of this group.';
+      return;
+    }
+
+    this.isLoading = true;
+    this.error = '';
+    
+    this.studyGroupService.joinGroup(group.group_id!).subscribe({
+      next: (response) => {
+        // Add the new membership to the group's members array
+        if (!group.members) {
+          group.members = [];
+        }
+        group.members.push(response.membership);
+        
+        // Update member count
+        group.member_count = group.members.length;
+        
+        this.successMessage = response.message;
+        this.isLoading = false;
+        
+        // Refresh groups to ensure consistency
+        this.loadStudyGroups();
+      },
+      error: (err) => {
+        if (err.status === 400) {
+          this.error = err.error?.error || 'You are already a member of this group.';
+        } else if (err.status === 401 || err.status === 403) {
+          this.error = 'You must be logged in to join a group.';
+        } else {
+          this.error = 'Failed to join group. Please try again.';
+        }
+        this.isLoading = false;
+        console.error('Error joining group:', err);
+      }
+    });
+  }
+
+  leaveGroup(group: StudyGroup): void {
+    if (!this.isLoggedIn()) {
+      this.error = 'You must be logged in to leave a group.';
+      return;
+    }
+
+    if (!this.isUserInGroup(group)) {
+      this.error = 'You are not a member of this group.';
+      return;
+    }
+
+    if (!confirm(`Are you sure you want to leave "${group.name}"?`)) {
+      return;
+    }
+
+    this.isLoading = true;
+    this.error = '';
+    
+    this.studyGroupService.leaveGroup(group.group_id!).subscribe({
+      next: (response) => {
+        // Remove current user from the group's members array
+        const currentUserId = this.auth.getCurrentUserId();
+        if (group.members && currentUserId) {
+          group.members = group.members.filter(member => member.user !== currentUserId);
+          group.member_count = group.members.length;
+        }
+        
+        this.successMessage = response.message;
+        this.isLoading = false;
+        
+        // Refresh groups to ensure consistency
+        this.loadStudyGroups();
+      },
+      error: (err) => {
+        if (err.status === 400) {
+          this.error = err.error?.error || 'You are not a member of this group.';
+        } else if (err.status === 401 || err.status === 403) {
+          this.error = 'You must be logged in to leave a group.';
+        } else {
+          this.error = 'Failed to leave group. Please try again.';
+        }
+        this.isLoading = false;
+        console.error('Error leaving group:', err);
+      }
+    });
+  }
+
+  canJoinGroup(group: StudyGroup): boolean {
+    return this.isLoggedIn() && !this.isUserInGroup(group);
+  }
+
+  canLeaveGroup(group: StudyGroup): boolean {
+    return this.isLoggedIn() && this.isUserInGroup(group);
   }
 }

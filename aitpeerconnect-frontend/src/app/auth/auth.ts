@@ -34,6 +34,9 @@ export class Auth {
             if (payload.username) {
               localStorage.setItem('current_username', payload.username);
             }
+            if (payload.role) {
+              localStorage.setItem('current_user_role', payload.role);
+            }
           } catch (e) {
             // ignore decode errors
           }
@@ -47,6 +50,9 @@ export class Auth {
   logout() {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.refreshKey);
+    localStorage.removeItem('current_user_id');
+    localStorage.removeItem('current_username');
+    localStorage.removeItem('current_user_role');
   }
 
   getAccessToken(): string | null {
@@ -56,6 +62,15 @@ export class Auth {
   getCurrentUserId(): number | null {
     const v = localStorage.getItem('current_user_id');
     return v ? Number(v) : null;
+  }
+
+  getCurrentUserRole(): string | null {
+    return localStorage.getItem('current_user_role');
+
+  }
+
+  isAdmin(): boolean {
+    return this.getCurrentUserRole() === 'admin';
   }
 
   isLoggedIn(): boolean {
