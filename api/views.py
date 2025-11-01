@@ -321,6 +321,209 @@ def check_membership(request, group_id):
         )
 
 
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def promote_member(request, group_id, member_id):
+    """Promote a group member from 'member' to 'mentor'"""
+    try:
+        group = get_object_or_404(StudyGroup, group_id=group_id)
+        user = request.user
+        
+        # Check if current user has permission to manage members
+        # Must be admin user or group creator
+        if not (user.role == 'admin' or group.created_by == user):
+            return Response(
+                {"error": "You don't have permission to manage group members."},
+                status=status.HTTP_403_FORBIDDEN
+            )
+        
+        # Get the member to promote
+        try:
+            membership = GroupMember.objects.get(id=member_id, group=group)
+        except GroupMember.DoesNotExist:
+            return Response(
+                {"error": "Member not found in this group."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        # Check if member can be promoted
+        if membership.role_in_group != 'member':
+            return Response(
+                {"error": f"Cannot promote {membership.user.username}. Only regular members can be promoted to mentor."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Promote the member
+        membership.role_in_group = 'mentor'
+        membership.save()
+        
+        # Create notification for the promoted user
+        Notification.objects.create(
+            user=membership.user,
+            message=f"You have been promoted to mentor in group '{group.name}'"
+        )
+        
+        # Create audit log
+        AuditLog.objects.create(
+            user=user,
+            action_type='promote_member'
+        )
+        
+        serializer = GroupMemberSerializer(membership)
+        return Response({
+            "message": f"Successfully promoted {membership.user.username} to mentor.",
+            "membership": serializer.data
+        }, status=status.HTTP_200_OK)
+        
+    except Exception as e:
+        return Response(
+            {"error": f"Failed to promote member: {str(e)}"},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def demote_member(request, group_id, member_id):
+    """Demote a group member from 'mentor' to 'member'"""
+    try:
+        group = get_object_or_404(StudyGroup, group_id=group_id)
+        user = request.user
+        
+        # Check if current user has permission to manage members
+        # Must be admin user or group creator
+        if not (user.role == 'admin' or group.created_by == user):
+            return Response(
+                {"error": "You don't have permission to manage group members."},
+                status=status.HTTP_403_FORBIDDEN
+            )
+        
+        # Get the member to demote
+        try:
+            membership = GroupMember.objects.get(id=member_id, group=group)
+        except GroupMember.DoesNotExist:
+            return Response(
+                {"error": "Member not found in this group."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        # Check if member can be demoted
+        if membership.role_in_group != 'mentor':
+            return Response(
+                {"error": f"Cannot demote {membership.user.username}. Only mentors can be demoted to regular member."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Demote the member
+        membership.role_in_group = 'member'
+        membership.save()
+        
+        # Create notification for the demoted user
+        Notification.objects.create(
+            user=membership.user,
+            message=f"Your role has been changed to member in group '{group.name}'"
+        )
+        
+        # Create audit log
+        AuditLog.objects.create(
+            user=user,
+            action_type='demote_member'
+        )
+        
+        serializer = GroupMemberSerializer(membership)
+        return Response({
+            "message": f"Successfully demoted {membership.user.username} to regular member.",
+            "membership": serializer.data
+        }, status=status.HTTP_200_OK)
+        
+    except Exception as e:
+        return Response(
+            {"error": f"Failed to demote member: {str(e)}"},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+
+
+@api_view(['PATCH'])
+@permission_classes([IsAuthenticated])
+def update_member_role(request, group_id, member_id):
+    """Update a group member's role (generic endpoint for role changes)"""
+    try:
+        group = get_object_or_404(StudyGroup, group_id=group_id)
+        user = request.user
+        
+        # Check if current user has permission to manage members
+        # Must be admin user or group creator
+        if not (user.role == 'admin' or group.created_by == user):
+            return Response(
+                {"error": "You don't have permission to manage group members."},
+                status=status.HTTP_403_FORBIDDEN
+            )
+        
+        # Get the member to update
+        try:
+            membership = GroupMember.objects.get(id=member_id, group=group)
+        except GroupMember.DoesNotExist:
+            return Response(
+                {"error": "Member not found in this group."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        # Get the new role from request
+        new_role = request.data.get('role_in_group')
+        if not new_role:
+            return Response(
+                {"error": "role_in_group field is required."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Validate the new role
+        valid_roles = ['member', 'mentor']  # Don't allow promoting to admin
+        if new_role not in valid_roles:
+            return Response(
+                {"error": f"Invalid role. Must be one of: {', '.join(valid_roles)}"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Don't allow demoting admins
+        if membership.role_in_group == 'admin':
+            return Response(
+                {"error": "Cannot change role of group admin."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        old_role = membership.role_in_group
+        
+        # Update the role
+        membership.role_in_group = new_role
+        membership.save()
+        
+        # Create notification for the user
+        role_display = {'member': 'member', 'mentor': 'mentor'}
+        Notification.objects.create(
+            user=membership.user,
+            message=f"Your role has been changed to {role_display[new_role]} in group '{group.name}'"
+        )
+        
+        # Create audit log
+        action_type = 'promote_member' if new_role == 'mentor' else 'demote_member'
+        AuditLog.objects.create(
+            user=user,
+            action_type=action_type
+        )
+        
+        serializer = GroupMemberSerializer(membership)
+        return Response({
+            "message": f"Successfully updated {membership.user.username}'s role to {role_display[new_role]}.",
+            "membership": serializer.data
+        }, status=status.HTTP_200_OK)
+        
+    except Exception as e:
+        return Response(
+            {"error": f"Failed to update member role: {str(e)}"},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+
+
 # Facility Views
 class FacilityListCreateView(generics.ListCreateAPIView):
     """List all facilities or create a new facility"""

@@ -110,4 +110,28 @@ export class StudyGroupService {
       headers: this.getHeaders()
     });
   }
+
+  // Promote member to mentor
+  promoteMemberToMentor(groupId: number, memberId: number): Observable<{message: string, membership: GroupMember}> {
+    return this.http.post<{message: string, membership: GroupMember}>(`/api/groups/${groupId}/members/${memberId}/promote/`, {}, {
+      headers: this.getHeaders()
+    });
+  }
+
+  // Demote mentor to member
+  demoteMentorToMember(groupId: number, memberId: number): Observable<{message: string, membership: GroupMember}> {
+    return this.http.post<{message: string, membership: GroupMember}>(`/api/groups/${groupId}/members/${memberId}/demote/`, {}, {
+      headers: this.getHeaders()
+    });
+  }
+
+  // Update member role (generic method)
+  updateMemberRole(groupId: number, memberId: number, newRole: 'member' | 'mentor'): Observable<{message: string, membership: GroupMember}> {
+    return this.http.patch<{message: string, membership: GroupMember}>(`/api/groups/${groupId}/members/${memberId}/`, 
+      { role_in_group: newRole }, 
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
 }

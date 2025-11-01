@@ -6,6 +6,7 @@ from api.views import (
     UserListCreateView, UserDetailView,
     StudyGroupListCreateView, StudyGroupDetailView,
     GroupMemberListCreateView, GroupMemberDetailView, group_members, join_group, leave_group, check_membership,
+    promote_member, demote_member, update_member_role,
     FacilityListCreateView, FacilityDetailView, available_facilities,
     BookingListCreateView, BookingDetailView, user_bookings, update_booking_status, admin_all_bookings,
     NotificationListCreateView, NotificationDetailView, user_notifications, mark_notification_read,
@@ -37,6 +38,9 @@ api_urlpatterns = [
     path('groups/<int:group_id>/join/', join_group, name='join_group'),
     path('groups/<int:group_id>/leave/', leave_group, name='leave_group'),
     path('groups/<int:group_id>/membership/', check_membership, name='check_membership'),
+    path('groups/<int:group_id>/members/<int:member_id>/promote/', promote_member, name='promote_member'),
+    path('groups/<int:group_id>/members/<int:member_id>/demote/', demote_member, name='demote_member'),
+    path('groups/<int:group_id>/members/<int:member_id>/', update_member_role, name='update_member_role'),
     
     # Group Member endpoints
     path('group-members/', GroupMemberListCreateView.as_view(), name='group_member_list_create'),

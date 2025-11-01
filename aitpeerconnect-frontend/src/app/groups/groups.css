@@ -291,6 +291,98 @@
   border: 1px solid rgba(100, 255, 218, 0.3);
 }
 
+/* Member Info and Actions */
+.member-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+}
+
+.member-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.btn-small {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.75rem;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+  min-width: 70px;
+}
+
+.btn-small:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-success {
+  background: #1e3a32;
+  color: #64ffda;
+  border: 1px solid #64ffda;
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #64ffda;
+  color: #0a192f;
+  transform: translateY(-1px);
+}
+
+.btn-warning {
+  background: #3a2e1e;
+  color: #ffa500;
+  border: 1px solid #ffa500;
+}
+
+.btn-warning:hover:not(:disabled) {
+  background: #ffa500;
+  color: #0a192f;
+  transform: translateY(-1px);
+}
+
+/* Members Header */
+.members-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.members-header h3 {
+  margin: 0;
+}
+
+.admin-note {
+  display: flex;
+  align-items: center;
+}
+
+/* Admin Indicator */
+.admin-indicator {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.admin-badge-small {
+  padding: 0.3rem 0.6rem;
+  background: #3a1e3a;
+  color: #ff6b9d;
+  border: 1px solid rgba(255, 107, 157, 0.3);
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
 /* No Members */
 .no-members {
   text-align: center;
@@ -672,6 +764,31 @@ button {
 
   .meta-item {
     font-size: 0.8rem;
+  }
+
+  .members-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .member-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .member-info {
+    justify-content: space-between;
+  }
+
+  .member-actions {
+    justify-content: center;
+  }
+
+  .admin-badge-small {
+    font-size: 0.6rem;
+    padding: 0.2rem 0.4rem;
   }
 }
 

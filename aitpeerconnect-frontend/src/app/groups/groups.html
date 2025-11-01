@@ -135,7 +135,12 @@
 
         <!-- Members Section -->
         <div class="details-section" *ngIf="selectedGroup.members && selectedGroup.members.length > 0">
-          <h3>Group Members ({{ selectedGroup.members.length }})</h3>
+          <div class="members-header">
+            <h3>Group Members ({{ selectedGroup.members.length }})</h3>
+            <div *ngIf="canManageGroupMembers(selectedGroup)" class="admin-note">
+              <span class="admin-badge-small">✓ Admin privileges - can promote/demote members</span>
+            </div>
+          </div>
           
           <!-- Admins -->
           <div *ngIf="getMembersByRole(selectedGroup, 'admin').length > 0" class="member-role-section">
@@ -159,8 +164,20 @@
                 *ngFor="let member of getMembersByRole(selectedGroup, 'mentor')" 
                 class="member-item mentor-member"
               >
-                <span class="member-name">{{ member.username }}</span>
-                <span class="member-badge mentor-badge">Mentor</span>
+                <div class="member-info">
+                  <span class="member-name">{{ member.username }}</span>
+                  <span class="member-badge mentor-badge">Mentor</span>
+                </div>
+                <div class="member-actions" *ngIf="canManageGroupMembers(selectedGroup) && member.role_in_group !== 'admin'">
+                  <button 
+                    class="btn-small btn-warning"
+                    (click)="demoteMentorToMember(selectedGroup, member)"
+                    [disabled]="isLoading"
+                    title="Demote to Member"
+                  >
+                    Demote
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -173,8 +190,20 @@
                 *ngFor="let member of getMembersByRole(selectedGroup, 'member')" 
                 class="member-item regular-member"
               >
-                <span class="member-name">{{ member.username }}</span>
-                <span class="member-badge member-badge-regular">Member</span>
+                <div class="member-info">
+                  <span class="member-name">{{ member.username }}</span>
+                  <span class="member-badge member-badge-regular">Member</span>
+                </div>
+                <div class="member-actions" *ngIf="canManageGroupMembers(selectedGroup)">
+                  <button 
+                    class="btn-small btn-success"
+                    (click)="promoteMemberToMentor(selectedGroup, member)"
+                    [disabled]="isLoading"
+                    title="Promote to Mentor"
+                  >
+                    Promote
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -215,6 +244,9 @@
         >
           Edit Group
         </button>
+        <div *ngIf="canManageGroupMembers(selectedGroup) && !canEditGroup(selectedGroup)" class="admin-indicator">
+          <span class="admin-badge-small">Admin Access</span>
+        </div>
         <button class="btn-link" (click)="closeDetailsModal()">
           Close
         </button>
@@ -304,7 +336,7 @@
           Login to Join
         </button>
         <button class="btn-link view-btn" (click)="showGroupDetails(group)">
-          View Details
+          View Details{{ canManageGroupMembers(group) && !canEditGroup(group) ? ' (Admin)' : '' }}
         </button>
       </div>
     </div>

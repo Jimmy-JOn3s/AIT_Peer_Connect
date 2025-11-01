@@ -396,4 +396,87 @@ export class Groups implements OnInit {
   canLeaveGroup(group: StudyGroup): boolean {
     return this.isLoggedIn() && this.isUserInGroup(group);
   }
+
+  isCurrentUserAdmin(): boolean {
+    return this.auth.isAdmin();
+  }
+
+  canManageGroupMembers(group: StudyGroup): boolean {
+    // Only allow admin users or group creators to manage members
+    return this.isCurrentUserAdmin() || this.canEditGroup(group);
+  }
+
+  promoteMemberToMentor(group: StudyGroup, member: GroupMember): void {
+    if (!this.canManageGroupMembers(group)) {
+      this.error = 'You do not have permission to manage group members.';
+      return;
+    }
+
+    if (member.role_in_group !== 'member') {
+      this.error = 'Only regular members can be promoted to mentor.';
+      return;
+    }
+
+    if (!confirm(`Are you sure you want to promote ${member.username} to mentor?`)) {
+      return;
+    }
+
+    this.isLoading = true;
+    this.error = '';
+    
+    this.studyGroupService.updateMemberRole(group.group_id!, member.id, 'mentor').subscribe({
+      next: (response) => {
+        // Update the member's role in the local data
+        const memberIndex = group.members?.findIndex(m => m.id === member.id);
+        if (memberIndex !== undefined && memberIndex !== -1 && group.members) {
+          group.members[memberIndex].role_in_group = 'mentor';
+        }
+        
+        this.successMessage = `Successfully promoted ${member.username} to mentor.`;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        console.error('Error promoting member:', err);
+        this.error = 'Failed to promote member. ' + (err.error?.error || err.message || 'Please try again.');
+        this.isLoading = false;
+      }
+    });
+  }
+
+  demoteMentorToMember(group: StudyGroup, member: GroupMember): void {
+    if (!this.canManageGroupMembers(group)) {
+      this.error = 'You do not have permission to manage group members.';
+      return;
+    }
+
+    if (member.role_in_group !== 'mentor') {
+      this.error = 'Only mentors can be demoted to regular member.';
+      return;
+    }
+
+    if (!confirm(`Are you sure you want to demote ${member.username} from mentor to regular member?`)) {
+      return;
+    }
+
+    this.isLoading = true;
+    this.error = '';
+    
+    this.studyGroupService.updateMemberRole(group.group_id!, member.id, 'member').subscribe({
+      next: (response) => {
+        // Update the member's role in the local data
+        const memberIndex = group.members?.findIndex(m => m.id === member.id);
+        if (memberIndex !== undefined && memberIndex !== -1 && group.members) {
+          group.members[memberIndex].role_in_group = 'member';
+        }
+        
+        this.successMessage = `Successfully demoted ${member.username} to regular member.`;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        console.error('Error demoting member:', err);
+        this.error = 'Failed to demote member. ' + (err.error?.error || err.message || 'Please try again.');
+        this.isLoading = false;
+      }
+    });
+  }
 }
