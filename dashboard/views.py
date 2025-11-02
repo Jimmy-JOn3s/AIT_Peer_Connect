@@ -5,8 +5,14 @@ from rest_framework import status
 from django.db.models import Count, Q, Avg
 from django.utils import timezone
 from datetime import datetime, timedelta
-from api.models import User, StudyGroup, GroupMember, Booking, Facility, Feedback, Notification
-from api.serializers import BookingSerializer
+from django.conf import settings
+from authentication.models import User
+from groups.models import StudyGroup, GroupMember
+from bookings.models import Booking
+from facilities.models import Facility
+from notifications.models import Notification
+from core.models import Feedback
+from bookings.serializers import BookingSerializer
 
 
 @api_view(['GET'])

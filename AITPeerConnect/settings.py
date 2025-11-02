@@ -45,15 +45,25 @@ CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_ALL_ORIGINS = True
 
 INSTALLED_APPS = [
-    'api',
-    'dashboard',
-    'rest_framework',
-    'rest_framework_simplejwt',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    
+    # Third party apps
+    'rest_framework',
+    'rest_framework_simplejwt',
     'corsheaders',
+    
+    # Local apps (organized)
+    'authentication',
+    'groups', 
+    'facilities',
+    'bookings',
+    'notifications',
+    'core',
+    'utilities',
+    'dashboard',
 ]
 
 REST_FRAMEWORK = {
@@ -160,7 +170,7 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 # Custom User Model
-AUTH_USER_MODEL = 'api.User'
+AUTH_USER_MODEL = 'authentication.User'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

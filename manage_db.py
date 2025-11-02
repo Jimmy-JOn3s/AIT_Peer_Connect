@@ -5,12 +5,36 @@ Database management utility script for AITPeerConnect
 
 import sys
 import os
+import django
 
-# Add the project root to Python path
-sys.path.append('/Users/waiyanaung/Documents/FSAD 2025/AITPeerConnect')
+# Setup Django environment
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'AITPeerConnect.settings')
+django.setup()
 
-from api.database import test_connection, create_all_tables, drop_all_tables
-from api.user import UserCRUD
+from django.db import connection
+from django.core.management import call_command
+from authentication.models import User
+
+
+def test_connection():
+    """Test database connection"""
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        return True
+    except Exception as e:
+        print(f"Database connection error: {e}")
+        return False
+
+
+def create_all_tables():
+    """Run Django migrations to create tables"""
+    try:
+        call_command('migrate', verbosity=0)
+        return True
+    except Exception as e:
+        print(f"Migration error: {e}")
+        return False
 
 
 def main():
