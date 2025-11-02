@@ -319,14 +319,18 @@
           <span *ngIf="!isLoading">Join Group</span>
           <span *ngIf="isLoading">Joining...</span>
         </button>
-        <button 
-          *ngIf="isUserInGroup(group)" 
+        <button
+          *ngIf="isUserInGroup(group)"
           class="btn-joined join-btn"
-          (click)="leaveGroup(group)"
-          [disabled]="isLoading"
+          [disabled]="getUserRoleInGroup(group) === 'admin' || isLoading"
+          (click)="getUserRoleInGroup(group) !== 'admin' && !isLoading && leaveGroup(group)"
           title="Click to leave group"
         >
-          ✓ Joined{{ getUserRoleInGroup(group) === 'admin' ? ' (Admin)' : getUserRoleInGroup(group) === 'mentor' ? ' (Mentor)' : '' }}
+          ✓ Joined
+          <ng-container [ngSwitch]="getUserRoleInGroup(group)">
+            <span *ngSwitchCase="'admin'"> (Admin)</span>
+            <span *ngSwitchCase="'mentor'"> (Mentor)</span>
+          </ng-container>
         </button>
         <button 
           *ngIf="!isLoggedIn()" 

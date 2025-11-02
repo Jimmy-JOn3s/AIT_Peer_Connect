@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs/operators';
 import { Observable } from 'rxjs';
+import { endpoints } from '../../environments/api-endpoints';
 
 interface TokenResponse {
   access: string;
@@ -14,14 +15,13 @@ interface TokenResponse {
 export class Auth {
   private tokenKey = 'access_token';
   private refreshKey = 'refresh_token';
-  // Use full backend URL (no proxy). Configure CORS on the Django backend accordingly.
-  // Use relative API path so the Angular dev server can proxy requests to the backend.
-  private apiUrl = '/api';
+  // Use centralized API endpoints. endpoints.token is the JWT token route.
+  private tokenUrl = endpoints.token;
 
   constructor(private http: HttpClient) {}
 
   login(email: string, password: string): Observable<TokenResponse> {
-    return this.http.post<TokenResponse>(`${this.apiUrl}/token/`, { email, password })
+    return this.http.post<TokenResponse>(this.tokenUrl + '/', { email, password })
       .pipe(tap(res => {
         if (res.access) {
           localStorage.setItem(this.tokenKey, res.access);

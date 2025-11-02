@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { endpoints } from '../../environments/api-endpoints';
 
 interface SignupPayload {
   username: string;
@@ -17,8 +18,8 @@ interface SignupPayload {
   providedIn: 'root',
 })
 export class UserService {
-  // Keep apiUrl consistent with other services (see Auth)
-  private apiUrl = '/api';
+  // Use centralized endpoints - users are under /api/auth/users/
+  private apiUrl = endpoints.users;
 
   constructor(private http: HttpClient) {}
 
@@ -27,6 +28,6 @@ export class UserService {
    * The login component expects this to return an Observable so it can subscribe()
    */
   create(payload: SignupPayload): Observable<SignupPayload> {
-    return this.http.post<SignupPayload>(`${this.apiUrl}/users/`, payload);
+    return this.http.post<SignupPayload>(this.apiUrl + '/', payload);
   }
 }

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { endpoints } from '../../environments/api-endpoints';
 
 export interface Facility {
   facility_id?: number;
@@ -24,7 +25,7 @@ export interface FacilityResponse {
   providedIn: 'root'
 })
 export class FacilityService {
-  private apiUrl = '/api/facilities';
+  private apiUrl = endpoints.facilities;
 
   constructor(private http: HttpClient) {}
 

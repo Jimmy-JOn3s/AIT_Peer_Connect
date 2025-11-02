@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { endpoints } from '../../environments/api-endpoints';
 
 export interface StudyGroup {
   group_id?: number;
@@ -36,7 +37,7 @@ export interface StudyGroupResponse {
   providedIn: 'root'
 })
 export class StudyGroupService {
-  private apiUrl = 'api/groups';
+  private apiUrl = endpoints.groups;
 
   constructor(private http: HttpClient) {}
 
@@ -85,49 +86,49 @@ export class StudyGroupService {
 
   // Get group members for a specific group
   getGroupMembers(groupId: number): Observable<{group: string, members: GroupMember[], count: number}> {
-    return this.http.get<{group: string, members: GroupMember[], count: number}>(`/api/groups/${groupId}/members/`, {
+    return this.http.get<{group: string, members: GroupMember[], count: number}>(`${endpoints.groups}/${groupId}/members/`, {
       headers: this.getHeaders()
     });
   }
 
   // Join a study group
   joinGroup(groupId: number): Observable<{message: string, membership: GroupMember}> {
-    return this.http.post<{message: string, membership: GroupMember}>(`/api/groups/${groupId}/join/`, {}, {
+    return this.http.post<{message: string, membership: GroupMember}>(`${endpoints.groups}/${groupId}/join/`, {}, {
       headers: this.getHeaders()
     });
   }
 
   // Leave a study group
   leaveGroup(groupId: number): Observable<{message: string}> {
-    return this.http.post<{message: string}>(`/api/groups/${groupId}/leave/`, {}, {
+    return this.http.post<{message: string}>(`${endpoints.groups}/${groupId}/leave/`, {}, {
       headers: this.getHeaders()
     });
   }
 
   // Check if current user is a member of a group
   checkMembership(groupId: number): Observable<{is_member: boolean, membership: GroupMember | null}> {
-    return this.http.get<{is_member: boolean, membership: GroupMember | null}>(`/api/groups/${groupId}/membership/`, {
+    return this.http.get<{is_member: boolean, membership: GroupMember | null}>(`${endpoints.groups}/${groupId}/membership/`, {
       headers: this.getHeaders()
     });
   }
 
   // Promote member to mentor
   promoteMemberToMentor(groupId: number, memberId: number): Observable<{message: string, membership: GroupMember}> {
-    return this.http.post<{message: string, membership: GroupMember}>(`/api/groups/${groupId}/members/${memberId}/promote/`, {}, {
+    return this.http.post<{message: string, membership: GroupMember}>(`${endpoints.groups}/${groupId}/members/${memberId}/promote/`, {}, {
       headers: this.getHeaders()
     });
   }
 
   // Demote mentor to member
   demoteMentorToMember(groupId: number, memberId: number): Observable<{message: string, membership: GroupMember}> {
-    return this.http.post<{message: string, membership: GroupMember}>(`/api/groups/${groupId}/members/${memberId}/demote/`, {}, {
+    return this.http.post<{message: string, membership: GroupMember}>(`${endpoints.groups}/${groupId}/members/${memberId}/demote/`, {}, {
       headers: this.getHeaders()
     });
   }
 
   // Update member role (generic method)
   updateMemberRole(groupId: number, memberId: number, newRole: 'member' | 'mentor'): Observable<{message: string, membership: GroupMember}> {
-    return this.http.patch<{message: string, membership: GroupMember}>(`/api/groups/${groupId}/members/${memberId}/`, 
+    return this.http.patch<{message: string, membership: GroupMember}>(`${endpoints.groups}/${groupId}/members/${memberId}/`, 
       { role_in_group: newRole }, 
       {
         headers: this.getHeaders()

@@ -394,7 +394,22 @@ export class Groups implements OnInit {
   }
 
   canLeaveGroup(group: StudyGroup): boolean {
-    return this.isLoggedIn() && this.isUserInGroup(group);
+    if (!this.isLoggedIn() || !this.isUserInGroup(group)) {
+      return false;
+    }
+    
+    // Prevent admin/creator from leaving the group
+    const currentUserId = this.auth.getCurrentUserId();
+    if (currentUserId && group.created_by === currentUserId) {
+      return false; // Creator cannot leave
+    }
+    
+    const userRole = this.getUserRoleInGroup(group);
+    if (userRole === 'admin') {
+      return false; // Admin cannot leave
+    }
+    
+    return true;
   }
 
   isCurrentUserAdmin(): boolean {

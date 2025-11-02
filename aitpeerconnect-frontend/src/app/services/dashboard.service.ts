@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { endpoints } from '../../environments/api-endpoints';
 
 export interface UserDashboardStats {
   user_stats: {
@@ -114,7 +115,7 @@ export interface SystemOverview {
   providedIn: 'root'
 })
 export class DashboardService {
-  private apiUrl = '/api/dashboard';
+  private apiUrl = endpoints.dashboard;
 
   constructor(private http: HttpClient) { }
 

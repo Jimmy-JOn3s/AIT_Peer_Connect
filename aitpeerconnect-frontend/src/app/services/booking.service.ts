@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { endpoints } from '../../environments/api-endpoints';
 
 export interface Booking {
   booking_id?: number;
@@ -35,7 +36,7 @@ export interface UserBookingsResponse {
   providedIn: 'root'
 })
 export class BookingService {
-  private apiUrl = '/api/bookings';
+  private apiUrl = endpoints.bookings;
 
   constructor(private http: HttpClient) {}
 
@@ -89,7 +90,7 @@ export class BookingService {
 
   // Get bookings for a specific user
   getUserBookings(userId: number): Observable<UserBookingsResponse> {
-    return this.http.get<UserBookingsResponse>(`/api/users/${userId}/bookings/`, {
+    return this.http.get<UserBookingsResponse>(`${endpoints.users}/${userId}/bookings/`, {
       headers: this.getHeaders()
     });
   }

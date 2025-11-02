@@ -158,36 +158,25 @@ def leave_group(request, group_id):
                 status=status.HTTP_400_BAD_REQUEST
             )
         
-        # Check if user is the group creator and the only admin
+        # Prevent group creator/admin from leaving the group
         is_creator = group.created_by == user
-        admin_count = GroupMember.objects.filter(group=group, role_in_group='admin').count()
+        is_admin = membership.role_in_group == 'admin'
         
-        if is_creator and admin_count == 1:
-            # Creator is leaving and is the only admin - need to handle this case
-            other_members = GroupMember.objects.filter(group=group).exclude(user=user)
-            if other_members.exists():
-                # Promote the oldest member to admin
-                new_admin = other_members.first()
-                new_admin.role_in_group = 'admin'
-                new_admin.save()
-                
-                # Notify the new admin
-                from notifications.models import Notification
-                Notification.objects.create(
-                    user=new_admin.user,
-                    message=f"You have been promoted to admin of group '{group.name}' as the creator has left."
-                )
+        if is_creator or is_admin:
+            return Response(
+                {"error": "Group administrators and creators cannot leave the group. Please transfer admin rights or delete the group instead."},
+                status=status.HTTP_403_FORBIDDEN
+            )
         
         # Remove the membership
         membership.delete()
         
-        # Create notification for group creator (if not the one leaving)
-        if group.created_by != user:
-            from notifications.models import Notification
-            Notification.objects.create(
-                user=group.created_by,
-                message=f"{user.username} has left your group '{group.name}'"
-            )
+        # Create notification for group creator
+        from notifications.models import Notification
+        Notification.objects.create(
+            user=group.created_by,
+            message=f"{user.username} has left your group '{group.name}'"
+        )
         
         return Response({
             "message": f"Successfully left group '{group.name}'"
