@@ -115,9 +115,17 @@
               <label>Total Members:</label>
               <span>{{ selectedGroup.members?.length || selectedGroup.member_count || 0 }}</span>
             </div>
+            <div class="info-item" *ngIf="selectedGroup.discussion_count !== undefined">
+              <label>Discussions:</label>
+              <span>{{ selectedGroup.discussion_count }}</span>
+            </div>
             <div class="info-item">
               <label>Created:</label>
               <span>{{ formatDate(selectedGroup.created_at || '') }}</span>
+            </div>
+            <div class="info-item" *ngIf="selectedGroup.average_rating">
+              <label>Average Rating:</label>
+              <span class="rating-display">⭐ {{ selectedGroup.average_rating.toFixed(1) }} / 5</span>
             </div>
             <div class="info-item full-width">
               <label>Subject Tags:</label>
@@ -220,6 +228,21 @@
       
       <div class="modal-footer">
         <button 
+          *ngIf="isUserInGroup(selectedGroup)" 
+          class="btn-discussions"
+          (click)="viewGroupDiscussions(selectedGroup)"
+        >
+          💬 View Discussions ({{ selectedGroup.discussion_count || 0 }})
+        </button>
+        <button 
+          *ngIf="canRateGroup(selectedGroup)" 
+          class="btn-rate"
+          (click)="openRatingModal(selectedGroup)"
+          [disabled]="isLoading"
+        >
+          ⭐ Rate Group
+        </button>
+        <button 
           *ngIf="canJoinGroup(selectedGroup)" 
           class="btn-primary"
           (click)="joinGroup(selectedGroup)"
@@ -250,6 +273,52 @@
         <button class="btn-link" (click)="closeDetailsModal()">
           Close
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rating Modal -->
+  <div *ngIf="showRatingModal && selectedGroup" class="form-overlay">
+    <div class="rating-modal">
+      <div class="modal-header">
+        <h2>Rate {{ selectedGroup.name }}</h2>
+        <button class="close-btn" (click)="closeRatingModal()">×</button>
+      </div>
+      
+      <div class="modal-content">
+        <div class="rating-selector">
+          <label>Select Rating (1-5):</label>
+          <div class="stars">
+            <span 
+              *ngFor="let star of [1,2,3,4,5]" 
+              class="star"
+              [class.selected]="star <= ratingValue"
+              (click)="ratingValue = star"
+            >
+              ★
+            </span>
+          </div>
+          <p class="rating-text">{{ ratingValue }} / 5</p>
+        </div>
+
+        <div class="form-group">
+          <label for="ratingComment">Comment (Optional):</label>
+          <textarea 
+            id="ratingComment"
+            [(ngModel)]="ratingComment" 
+            placeholder="Share your thoughts about this group..."
+            rows="4"
+          ></textarea>
+        </div>
+        
+        <div class="modal-actions">
+          <button class="btn-secondary" (click)="closeRatingModal()">
+            Cancel
+          </button>
+          <button class="btn-primary" (click)="submitRating()" [disabled]="isLoading">
+            Submit Rating
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -290,6 +359,12 @@
           </span>
           <span class="meta-item">
             <strong>Members:</strong> {{ group.members?.length || group.member_count || 0 }}
+          </span>
+          <span class="meta-item" *ngIf="group.discussion_count && group.discussion_count > 0">
+            <strong>Discussions:</strong> {{ group.discussion_count }}
+          </span>
+          <span class="meta-item" *ngIf="group.average_rating">
+            <strong>Rating:</strong> ⭐ {{ group.average_rating.toFixed(1) }}
           </span>
           <span class="meta-item">
             <strong>Created:</strong> {{ group.created_at | date:'short' }}
@@ -353,6 +428,69 @@
         <button class="page-btn" (click)="prevPage()" [disabled]="currentPage === 1">Previous</button>
         <button class="page-btn" *ngFor="let p of [].constructor(totalPages) | slice:0:totalPages; let i = index" (click)="goToPage(i + 1)" [class.active]="currentPage === (i + 1)">{{ i + 1 }}</button>
         <button class="page-btn" (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discussions View Modal -->
+  <div *ngIf="showDiscussionsView && selectedGroup" class="form-overlay">
+    <div class="discussions-view-modal">
+      <div class="modal-header">
+        <h2>{{ selectedGroup.name }} - Discussions</h2>
+        <button class="close-btn" (click)="closeDiscussionsView()">×</button>
+      </div>
+      
+      <div class="modal-content">
+        <div class="discussions-header-actions">
+          <button 
+            *ngIf="canCreateDiscussion(selectedGroup)" 
+            class="btn-primary"
+            (click)="createDiscussionForGroup()"
+          >
+            + Create Discussion
+          </button>
+          <p *ngIf="!canCreateDiscussion(selectedGroup)" class="permission-note">
+            Only group admins and mentors can create discussions
+          </p>
+        </div>
+
+        <div *ngIf="isLoading" class="loading">
+          <div class="spinner"></div>
+          <p>Loading discussions...</p>
+        </div>
+
+        <div *ngIf="!isLoading && groupDiscussions.length === 0" class="no-discussions">
+          <p>No discussions yet in this group.</p>
+          <p *ngIf="canCreateDiscussion(selectedGroup)">Create the first discussion!</p>
+        </div>
+
+        <div class="discussions-list" *ngIf="!isLoading && groupDiscussions.length > 0">
+          <div 
+            *ngFor="let discussion of groupDiscussions" 
+            class="discussion-item"
+            (click)="viewDiscussionDetail(discussion.id!)"
+          >
+            <div class="discussion-item-header">
+              <h3>{{ discussion.title }}</h3>
+              <span class="discussion-meta">
+                By {{ discussion.author_username }} • {{ discussion.created_at | date:'short' }}
+              </span>
+            </div>
+            <p class="discussion-preview">
+              {{ discussion.body.substring(0, 150) }}{{ discussion.body.length > 150 ? '...' : '' }}
+            </p>
+            <div class="discussion-stats">
+              <span class="stat">💬 {{ discussion.comment_count || 0 }} comments</span>
+              <span class="stat" *ngIf="discussion.average_rating">⭐ {{ discussion.average_rating.toFixed(1) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeDiscussionsView()">
+          Close
+        </button>
       </div>
     </div>
   </div>

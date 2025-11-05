@@ -1,0 +1,289 @@
+<app-navbar></app-navbar>
+
+<div class="discussions-container">
+  <!-- List View -->
+  <div *ngIf="viewMode === 'list'">
+    <!-- Header -->
+    <div class="discussions-header">
+      <h1>Group Discussions</h1>
+      <button 
+        *ngIf="canCreateDiscussion()" 
+        class="btn-primary" 
+        (click)="openCreateForm()" 
+        [disabled]="isLoading"
+      >
+        Create Discussion
+      </button>
+      <p *ngIf="isLoggedIn() && !canCreateDiscussion() && selectedGroup" class="permission-note">
+        Only group admins and mentors can create discussions
+      </p>
+    </div>
+
+    <!-- Filter Controls -->
+    <div class="filter-controls">
+      <div class="filter-group">
+        <label for="groupFilter">Filter by Group:</label>
+        <select 
+          id="groupFilter" 
+          [(ngModel)]="filterGroupId" 
+          (ngModelChange)="onFilterChange()"
+          class="group-filter-select"
+        >
+          <option [value]="0">All Groups</option>
+          <option *ngFor="let group of groups" [value]="group.group_id">
+            {{ group.name }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Active Filter Badge -->
+    <div class="filter-section" *ngIf="selectedGroup">
+      <div class="filter-badge">
+        <span>Viewing discussions for: <strong>{{ selectedGroup.name }}</strong></span>
+        <button class="btn-clear-filter" (click)="clearFilter()">
+          Clear Filter
+        </button>
+      </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div *ngIf="successMessage" class="message success-msg">
+      {{ successMessage }}
+      <button class="close-btn" (click)="dismissMessage()">×</button>
+    </div>
+    
+    <div *ngIf="error" class="message error-msg">
+      {{ error }}
+      <button class="close-btn" (click)="dismissMessage()">×</button>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div *ngIf="isLoading" class="loading">
+      <div class="spinner"></div>
+      <p>Loading...</p>
+    </div>
+
+    <!-- Discussions List -->
+    <div class="discussions-list" *ngIf="!isLoading">
+      <div 
+        *ngFor="let discussion of discussions" 
+        class="discussion-card"
+        (click)="viewDiscussion(discussion)"
+      >
+        <div class="discussion-header">
+          <h3>{{ discussion.title }}</h3>
+          <span class="discussion-group">{{ getGroupName(discussion.group) }}</span>
+        </div>
+        <p class="discussion-body">{{ discussion.body.substring(0, 200) }}{{ discussion.body.length > 200 ? '...' : '' }}</p>
+        <div class="discussion-meta">
+          <span class="author">By {{ discussion.author_username }}</span>
+          <span class="date">{{ formatDate(discussion.created_at || '') }}</span>
+          <span class="comments-count">{{ discussion.comment_count || 0 }} comments</span>
+          <span class="rating" *ngIf="discussion.average_rating">
+            ⭐ {{ discussion.average_rating.toFixed(1) }}
+          </span>
+        </div>
+      </div>
+
+      <div *ngIf="discussions.length === 0" class="no-data">
+        <p>No discussions found. {{ selectedGroup ? 'Create one for this group!' : 'Create the first discussion!' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail View -->
+  <div *ngIf="viewMode === 'detail' && selectedDiscussion" class="discussion-detail">
+    <button class="btn-back" (click)="backToList()">← Back to Discussions</button>
+    
+    <div class="detail-header">
+      <h1>{{ selectedDiscussion.title }}</h1>
+      <div class="detail-meta">
+        <span class="group-badge">{{ getGroupName(selectedDiscussion.group) }}</span>
+        <span class="author">By {{ selectedDiscussion.author_username }}</span>
+        <span class="date">{{ formatDate(selectedDiscussion.created_at || '') }}</span>
+        <button 
+          *ngIf="isLoggedIn()" 
+          class="btn-rate" 
+          (click)="openRatingModal()"
+        >
+          Rate Discussion
+        </button>
+      </div>
+      <div class="rating-display" *ngIf="selectedDiscussion.average_rating">
+        <span class="rating-label">Average Rating:</span>
+        <span class="rating-value">⭐ {{ selectedDiscussion.average_rating.toFixed(1) }}</span>
+      </div>
+    </div>
+
+    <div class="detail-body">
+      <p>{{ selectedDiscussion.body }}</p>
+    </div>
+
+    <!-- Comments Section -->
+    <div class="comments-section">
+      <h2>Comments ({{ comments.length }})</h2>
+      
+      <!-- Comment Form -->
+      <div *ngIf="isLoggedIn()" class="comment-form">
+        <textarea 
+          [(ngModel)]="newCommentBody" 
+          placeholder="Write a comment..."
+          rows="3"
+        ></textarea>
+        <button 
+          class="btn-primary" 
+          (click)="postComment()" 
+          [disabled]="!newCommentBody.trim() || isLoading"
+        >
+          Post Comment
+        </button>
+      </div>
+
+      <!-- Comments List -->
+      <div class="comments-list">
+        <div *ngFor="let comment of comments" class="comment-card">
+          <div class="comment-header">
+            <span class="comment-author">{{ comment.author_username }}</span>
+            <span class="comment-date">{{ formatDate(comment.created_at || '') }}</span>
+            <span class="comment-status" *ngIf="!comment.is_approved">Pending Approval</span>
+            <button 
+              *ngIf="canApproveComments() && !comment.is_approved"
+              class="btn-approve"
+              (click)="approveComment(comment)"
+            >
+              Approve
+            </button>
+          </div>
+          <p class="comment-body">{{ comment.body }}</p>
+        </div>
+
+        <div *ngIf="comments.length === 0" class="no-comments">
+          <p>No comments yet. Be the first to comment!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Discussion Form -->
+  <div *ngIf="showCreateForm" class="form-overlay">
+    <div class="form-card">
+      <div class="form-header">
+        <h2>Create New Discussion</h2>
+        <button class="close-btn" (click)="closeCreateForm()">×</button>
+      </div>
+      
+      <form (ngSubmit)="createDiscussion()" class="discussion-form">
+        <!-- Show group dropdown only if no group is pre-selected -->
+        <div class="form-group" *ngIf="!selectedGroup">
+          <label for="discussionGroup">Group *</label>
+          <select 
+            id="discussionGroup"
+            [(ngModel)]="formData.group" 
+            name="group"
+            required
+          >
+            <option [value]="0">Select a group</option>
+            <option *ngFor="let group of groupsWhereCanCreate" [value]="group.group_id">
+              {{ group.name }}
+            </option>
+          </select>
+          <small class="help-text" *ngIf="groupsWhereCanCreate.length === 0">
+            You must be an admin or mentor of a group to create discussions.
+          </small>
+        </div>
+
+        <!-- Show group name as read-only when group is pre-selected -->
+        <div class="form-group" *ngIf="selectedGroup">
+          <label>Group *</label>
+          <div class="selected-group-display">
+            <span class="group-badge">{{ selectedGroup.name }}</span>
+            <small class="help-text">Creating discussion for this group</small>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="discussionTitle">Title *</label>
+          <input 
+            type="text" 
+            id="discussionTitle"
+            [(ngModel)]="formData.title" 
+            name="title"
+            required
+            placeholder="Enter discussion title"
+          >
+        </div>
+        
+        <div class="form-group">
+          <label for="discussionBody">Body *</label>
+          <textarea 
+            id="discussionBody"
+            [(ngModel)]="formData.body" 
+            name="body"
+            required
+            placeholder="Enter discussion content"
+            rows="6"
+          ></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label for="discussionStatus">Status *</label>
+          <select 
+            id="discussionStatus"
+            [(ngModel)]="formData.status" 
+            name="status"
+            required
+          >
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </select>
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" (click)="closeCreateForm()">
+            Cancel
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="isLoading">
+            Create Discussion
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rating Modal -->
+  <div *ngIf="showRatingModal" class="form-overlay">
+    <div class="rating-modal">
+      <div class="modal-header">
+        <h2>Rate this Discussion</h2>
+        <button class="close-btn" (click)="closeRatingModal()">×</button>
+      </div>
+      
+      <div class="modal-content">
+        <div class="rating-selector">
+          <label>Select Rating (1-5):</label>
+          <div class="stars">
+            <span 
+              *ngFor="let star of [1,2,3,4,5]" 
+              class="star"
+              [class.selected]="star <= ratingValue"
+              (click)="ratingValue = star"
+            >
+              ★
+            </span>
+          </div>
+          <p class="rating-text">{{ ratingValue }} / 5</p>
+        </div>
+        
+        <div class="modal-actions">
+          <button class="btn-secondary" (click)="closeRatingModal()">
+            Cancel
+          </button>
+          <button class="btn-primary" (click)="submitRating()" [disabled]="isLoading">
+            Submit Rating
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -35,6 +35,11 @@ export const routes: Routes = [
     canActivate: [authGuard] // show groups only if logged in
   },
   {
+    path: 'discussions',
+    loadComponent: () => import('./discussions/discussions').then(m => m.Discussions),
+    canActivate: [authGuard] // show discussions only if logged in
+  },
+  {
     path: 'facilities',
     loadComponent: () => import('./facilities/facilities').then(m => m.Facilities),
     canActivate: [authGuard] // show facilities only if logged in

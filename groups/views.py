@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
 from django.conf import settings
-from .models import StudyGroup, GroupMember
+from .models import StudyGroup, GroupMember, GroupRating
 from .serializers import StudyGroupSerializer, GroupMemberSerializer
 
 
@@ -424,3 +424,74 @@ def update_member_role(request, group_id, member_id):
             {"error": f"Failed to update member role: {str(e)}"},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def rate_group(request, group_id):
+    """Allow a group member to submit or update a rating for the group."""
+    try:
+        group = get_object_or_404(StudyGroup, group_id=group_id)
+        user = request.user
+
+        # Only members can rate the group
+        if not GroupMember.objects.filter(user=user, group=group).exists():
+            return Response({"error": "Only group members can rate this group."}, status=status.HTTP_403_FORBIDDEN)
+
+        rating_value = request.data.get('rating')
+        if rating_value is None:
+            return Response({"error": "rating field is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            rating_value = int(rating_value)
+        except (ValueError, TypeError):
+            return Response({"error": "rating must be an integer between 1 and 5."}, status=status.HTTP_400_BAD_REQUEST)
+
+        if rating_value < 1 or rating_value > 5:
+            return Response({"error": "rating must be between 1 and 5."}, status=status.HTTP_400_BAD_REQUEST)
+
+        comment = request.data.get('comment')
+
+        obj, created = GroupRating.objects.update_or_create(
+            group=group, user=user,
+            defaults={'rating': rating_value, 'comment': comment}
+        )
+
+        return Response({
+            "message": "Rating submitted.",
+            "rating": {
+                "id": obj.id,
+                "group": group.name,
+                "user": user.username,
+                "rating": obj.rating,
+                "comment": obj.comment,
+                "created_at": obj.created_at
+            }
+        }, status=status.HTTP_200_OK)
+
+    except Exception as e:
+        return Response({"error": f"Failed to submit rating: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@api_view(['GET'])
+def list_group_ratings(request, group_id):
+    """List ratings for a group and return the average."""
+    group = get_object_or_404(StudyGroup, group_id=group_id)
+    ratings = GroupRating.objects.filter(group=group)
+    data = []
+    for r in ratings:
+        data.append({
+            'id': r.id,
+            'user': r.user.username,
+            'rating': r.rating,
+            'comment': r.comment,
+            'created_at': r.created_at,
+        })
+    avg = None
+    if ratings.exists():
+        avg = sum(r.rating for r in ratings) / ratings.count()
+    return Response({
+        'group': group.name,
+        'average_rating': avg,
+        'ratings': data
+    })

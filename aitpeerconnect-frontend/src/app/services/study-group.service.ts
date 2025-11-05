@@ -10,6 +10,8 @@ export interface StudyGroup {
   created_by?: number;
   created_by_username?: string;
   member_count?: number;
+  average_rating?: number | null;
+  discussion_count?: number;
   created_at?: string;
   updated_at?: string;
   members?: GroupMember[]; // Add members array
@@ -24,6 +26,22 @@ export interface GroupMember {
   role_in_group: 'member' | 'admin' | 'mentor';
   created_at: string;
   updated_at: string;
+}
+
+export interface GroupRating {
+  id?: number;
+  group?: number;
+  user?: number;
+  user_username?: string;
+  rating: number;
+  comment?: string;
+  created_at?: string;
+}
+
+export interface GroupRatingsResponse {
+  group: string;
+  average_rating: number | null;
+  ratings: GroupRating[];
 }
 
 export interface StudyGroupResponse {
@@ -134,5 +152,23 @@ export class StudyGroupService {
         headers: this.getHeaders()
       }
     );
+  }
+
+  // Rate a group
+  rateGroup(groupId: number, rating: number, comment?: string): Observable<{message: string, rating: GroupRating}> {
+    return this.http.post<{message: string, rating: GroupRating}>(
+      `${endpoints.groups}/${groupId}/rate/`, 
+      { rating, comment }, 
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
+
+  // Get ratings for a group
+  getGroupRatings(groupId: number): Observable<GroupRatingsResponse> {
+    return this.http.get<GroupRatingsResponse>(`${endpoints.groups}/${groupId}/ratings/`, {
+      headers: this.getHeaders()
+    });
   }
 }

@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     
     # Local apps (organized)
     'authentication',
+    'discussions',
     'groups', 
     'facilities',
     'bookings',
@@ -137,6 +138,16 @@ DATABASES = {
         'PORT': os.getenv('POSTGRES_PORT', '5432'),
     }
 }
+
+# Allow opting into a local sqlite database for quick dev/testing by setting
+# environment variable USE_SQLITE=1. This avoids requiring Postgres for local UATs.
+if os.getenv('USE_SQLITE', '0') in ('1', 'true', 'True'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation

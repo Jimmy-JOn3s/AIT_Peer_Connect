@@ -12,6 +12,8 @@ api_urlpatterns = [
     
     # Groups endpoints
     path('groups/', include('groups.urls')),
+    # Discussions endpoints
+    path('discussions/', include('discussions.urls')),
     
     # Facilities endpoints
     path('facilities/', include('facilities.urls')),

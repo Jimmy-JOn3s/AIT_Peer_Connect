@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { StudyGroupService, StudyGroup, GroupMember } from '../services/study-group.service';
+import { DiscussionService, Discussion } from '../services/discussion.service';
 import { Auth } from '../auth/auth';
 import { forkJoin } from 'rxjs';
 import { NavbarComponent } from '../navbar/navbar';
@@ -36,9 +38,20 @@ export class Groups implements OnInit {
   showDetailsModal = false;
   selectedGroup: StudyGroup | null = null;
 
+  // Rating modal
+  showRatingModal = false;
+  ratingValue = 5;
+  ratingComment = '';
+
+  // Discussions view
+  showDiscussionsView = false;
+  groupDiscussions: Discussion[] = [];
+
   constructor(
     private studyGroupService: StudyGroupService,
-    private auth: Auth
+    private discussionService: DiscussionService,
+    private auth: Auth,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -492,6 +505,140 @@ export class Groups implements OnInit {
         this.error = 'Failed to demote member. ' + (err.error?.error || err.message || 'Please try again.');
         this.isLoading = false;
       }
+    });
+  }
+
+  openRatingModal(group: StudyGroup): void {
+    if (!this.isLoggedIn()) {
+      this.error = 'You must be logged in to rate a group.';
+      return;
+    }
+
+    if (!this.isUserInGroup(group)) {
+      this.error = 'You must be a member of the group to rate it.';
+      return;
+    }
+
+    this.selectedGroup = group;
+    this.showRatingModal = true;
+    this.ratingValue = 5;
+    this.ratingComment = '';
+  }
+
+  closeRatingModal(): void {
+    this.showRatingModal = false;
+    this.ratingValue = 5;
+    this.ratingComment = '';
+  }
+
+  submitRating(): void {
+    if (!this.selectedGroup) return;
+
+    this.isLoading = true;
+    this.error = '';
+
+    this.studyGroupService.rateGroup(this.selectedGroup.group_id!, this.ratingValue, this.ratingComment).subscribe({
+      next: (response) => {
+        this.successMessage = 'Rating submitted successfully!';
+        this.isLoading = false;
+        
+        // Fetch updated rating for this group
+        this.studyGroupService.getGroupRatings(this.selectedGroup!.group_id!).subscribe({
+          next: (ratingsData) => {
+            // Update the average rating in the groups array
+            const groupIndex = this.studyGroups.findIndex(g => g.group_id === this.selectedGroup!.group_id);
+            if (groupIndex !== -1) {
+              this.studyGroups[groupIndex].average_rating = ratingsData.average_rating;
+            }
+            
+            // Update selected group as well
+            if (this.selectedGroup) {
+              this.selectedGroup.average_rating = ratingsData.average_rating;
+            }
+          },
+          error: (err) => {
+            console.error('Error fetching updated ratings:', err);
+          }
+        });
+        
+        this.closeRatingModal();
+        setTimeout(() => this.dismissMessage(), 3000);
+      },
+      error: (err) => {
+        if (err.error?.error) {
+          this.error = err.error.error;
+        } else {
+          this.error = 'Failed to submit rating. Please try again.';
+        }
+        this.isLoading = false;
+        console.error('Error submitting rating:', err);
+      }
+    });
+  }
+
+  canRateGroup(group: StudyGroup): boolean {
+    return this.isLoggedIn() && this.isUserInGroup(group);
+  }
+
+  viewGroupDiscussions(group: StudyGroup): void {
+    if (!this.isUserInGroup(group)) {
+      this.error = 'You must be a member of this group to view discussions.';
+      return;
+    }
+
+    this.selectedGroup = group;
+    this.showDiscussionsView = true;
+    this.showDetailsModal = false;
+    this.loadGroupDiscussions(group.group_id!);
+  }
+
+  loadGroupDiscussions(groupId: number): void {
+    this.isLoading = true;
+    this.discussionService.getDiscussions(groupId).subscribe({
+      next: (discussions) => {
+        this.groupDiscussions = discussions;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.error = 'Failed to load discussions.';
+        this.isLoading = false;
+        console.error('Error loading discussions:', err);
+      }
+    });
+  }
+
+  closeDiscussionsView(): void {
+    this.showDiscussionsView = false;
+    this.groupDiscussions = [];
+    this.selectedGroup = null;
+  }
+
+  viewDiscussionDetail(discussionId: number): void {
+    // Navigate to discussions page with the specific discussion
+    this.router.navigate(['/discussions'], { 
+      queryParams: { 
+        group_id: this.selectedGroup?.group_id,
+        discussion_id: discussionId 
+      } 
+    });
+  }
+
+  canCreateDiscussion(group: StudyGroup): boolean {
+    if (!this.isLoggedIn() || !this.isUserInGroup(group)) {
+      return false;
+    }
+    const role = this.getUserRoleInGroup(group);
+    return role === 'admin' || role === 'mentor';
+  }
+
+  createDiscussionForGroup(): void {
+    if (!this.selectedGroup) return;
+    // Navigate to discussions page with group pre-selected
+    this.router.navigate(['/discussions'], { 
+      queryParams: { 
+        group_id: this.selectedGroup.group_id,
+        create: 'true'
+      } 
     });
   }
 }

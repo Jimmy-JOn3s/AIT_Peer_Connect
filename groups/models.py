@@ -32,3 +32,19 @@ class GroupMember(models.Model):
 
     def __str__(self):
         return f"{self.user.username} in {self.group.name}"
+
+
+class GroupRating(models.Model):
+    """Ratings for StudyGroup by group members. One rating per user per group."""
+    id = models.AutoField(primary_key=True)
+    group = models.ForeignKey(StudyGroup, on_delete=models.CASCADE, related_name='ratings')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='group_ratings')
+    rating = models.PositiveSmallIntegerField()
+    comment = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('group', 'user')
+
+    def __str__(self):
+        return f"{self.rating} by {self.user.username} on {self.group.name}"

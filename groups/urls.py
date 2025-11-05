@@ -2,7 +2,7 @@ from django.urls import path
 from .views import (
     StudyGroupListCreateView, StudyGroupDetailView, GroupMemberListCreateView,
     GroupMemberDetailView, group_members, join_group, leave_group, check_membership,
-    promote_member, demote_member, update_member_role
+    promote_member, demote_member, update_member_role, rate_group, list_group_ratings
 )
 
 urlpatterns = [
@@ -16,6 +16,8 @@ urlpatterns = [
     path('<int:group_id>/members/<int:member_id>/promote/', promote_member, name='promote_member'),
     path('<int:group_id>/members/<int:member_id>/demote/', demote_member, name='demote_member'),
     path('<int:group_id>/members/<int:member_id>/', update_member_role, name='update_member_role'),
+    path('<int:group_id>/rate/', rate_group, name='rate_group'),
+    path('<int:group_id>/ratings/', list_group_ratings, name='list_group_ratings'),
     
     # Group Member endpoints
     path('members/', GroupMemberListCreateView.as_view(), name='group_member_list_create'),

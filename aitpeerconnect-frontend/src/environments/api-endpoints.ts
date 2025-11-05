@@ -12,6 +12,7 @@ export const endpoints = {
   // Main app endpoints
   bookings: `${API_BASE}/bookings`,
   dashboard: `${API_BASE}/dashboard`,
+  discussions: `${API_BASE}/discussions`,
   facilities: `${API_BASE}/facilities`,
   groups: `${API_BASE}/groups`,
   notifications: `${API_BASE}/notifications`,
