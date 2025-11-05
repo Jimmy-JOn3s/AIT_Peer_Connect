@@ -1,0 +1,12 @@
+postgres_data/
+**/node_modules/**
+.env
+.DS_Store
+logs/
+*.log
+tmp/
+*.swp
+__pycache__/
+.vscode/
+.idea/
+*.bak

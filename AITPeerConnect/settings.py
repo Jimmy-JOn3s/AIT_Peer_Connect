@@ -34,15 +34,21 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
-# CORS configuration — requires installing django-cors-headers
-# and adding 'corsheaders' to INSTALLED_APPS and
-# 'corsheaders.middleware.CorsMiddleware' near the top of MIDDLEWARE.
-
+# CORS configuration — uses django-cors-headers and reads values from env vars.
+# Set CORS_ALLOW_ALL_ORIGINS (true/1/yes) or provide a comma-separated
+# list in CORS_ALLOWED_ORIGINS env var (e.g. "https://example.com,https://foo.com").
 CORS_ALLOW_ALL_ORIGINS = os.getenv('CORS_ALLOW_ALL_ORIGINS', 'true').lower() in ('1', 'true', 'yes')
-# Optionally provide a comma-separated list in env: "https://example.com,https://foo.com"
-CORS_ALLOWED_ORIGINS = ['http://localhost:4200']
-CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_CREDENTIALS = os.getenv('CORS_ALLOW_CREDENTIALS', 'true').lower() in ('1', 'true', 'yes')
+# Read comma-separated CORS_ALLOWED_ORIGINS from env if provided
+_cors_env = os.getenv('CORS_ALLOWED_ORIGINS', '')
+if _cors_env:
+    CORS_ALLOWED_ORIGINS = [c.strip() for c in _cors_env.split(',') if c.strip()]
+else:
+    # default (useful for local dev)
+    CORS_ALLOWED_ORIGINS = ['http://localhost:4200']
+
+# Static files: allow configuring STATIC_ROOT via env, default to <BASE_DIR>/staticfiles
+STATIC_ROOT = os.getenv('STATIC_ROOT', BASE_DIR / 'staticfiles')
 
 INSTALLED_APPS = [
     'django.contrib.auth',
