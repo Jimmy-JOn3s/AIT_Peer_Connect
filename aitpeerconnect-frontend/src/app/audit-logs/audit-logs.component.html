@@ -1,0 +1,431 @@
+<app-navbar></app-navbar>
+
+<div class="audit-logs-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1>
+        <i class="icon-shield"></i>
+        Audit Logs
+      </h1>
+      <p class="subtitle">Monitor all system activity and user actions</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="refresh()" [disabled]="loading">
+        <span *ngIf="!loading">🔄 Refresh</span>
+        <span *ngIf="loading">⏳ Loading...</span>
+      </button>
+      <button class="btn btn-secondary" (click)="exportCSV()" [disabled]="logs.length === 0">
+        📥 Export CSV
+      </button>
+      <button class="btn btn-secondary" (click)="exportJSON()" [disabled]="logs.length === 0">
+        📥 Export JSON
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid" *ngIf="stats">
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.total_logs | number }}</div>
+        <div class="stat-label">Total Logs</div>
+      </div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-icon">✅</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.success_count | number }}</div>
+        <div class="stat-label">Successful</div>
+      </div>
+    </div>
+    <div class="stat-card error">
+      <div class="stat-icon">❌</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.failure_count | number }}</div>
+        <div class="stat-label">Failed</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📈</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.success_rate | number: '1.2-2' }}%</div>
+        <div class="stat-label">Success Rate</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⏱️</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.last_24h_activity | number }}</div>
+        <div class="stat-label">Last 24h Activity</div>
+      </div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-icon">⚠️</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.last_24h_failures | number }}</div>
+        <div class="stat-label">Last 24h Failures</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content-wrapper">
+    <!-- Filters Sidebar -->
+    <div class="filters-sidebar" [class.collapsed]="!showFilters">
+      <div class="filters-header">
+        <h3>Filters</h3>
+        <button class="btn-icon" (click)="toggleFilters()" title="Toggle filters">
+          {{ showFilters ? '◀' : '▶' }}
+        </button>
+      </div>
+
+      <div class="filters-content" *ngIf="showFilters">
+        <!-- Search -->
+        <div class="filter-group">
+          <label>Search</label>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search logs..."
+            [ngModel]="filters.search"
+            (ngModelChange)="onSearchChange($event)"
+          />
+          <small class="help-text">Search across endpoint, description, user, etc.</small>
+        </div>
+
+        <!-- User Filter -->
+        <div class="filter-group">
+          <label>Username</label>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Filter by username..."
+            [(ngModel)]="filters.username"
+          />
+        </div>
+
+        <!-- Action Type Filter -->
+        <div class="filter-group">
+          <label>Action Type</label>
+          <select class="form-control" [(ngModel)]="filters.action_type">
+            <option value="">All Actions</option>
+            <option *ngFor="let action of actionTypes" [value]="action.value">
+              {{ action.label }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Request Method Filter -->
+        <div class="filter-group">
+          <label>Request Method</label>
+          <select class="form-control" [(ngModel)]="filters.request_method">
+            <option value="">All Methods</option>
+            <option *ngFor="let method of requestMethods" [value]="method">
+              {{ method }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Success Filter -->
+        <div class="filter-group">
+          <label>Status</label>
+          <select class="form-control" [(ngModel)]="filters.is_success">
+            <option [value]="undefined">All</option>
+            <option [value]="true">Success Only</option>
+            <option [value]="false">Failed Only</option>
+          </select>
+        </div>
+
+        <!-- Advanced Filters Toggle -->
+        <div class="filter-group">
+          <button class="btn btn-link" (click)="toggleAdvancedFilters()">
+            {{ showAdvancedFilters ? '▼' : '▶' }} Advanced Filters
+          </button>
+        </div>
+
+        <!-- Advanced Filters -->
+        <div *ngIf="showAdvancedFilters">
+          <div class="filter-group">
+            <label>Date From</label>
+            <input
+              type="date"
+              class="form-control"
+              [(ngModel)]="filters.date_from"
+            />
+          </div>
+
+          <div class="filter-group">
+            <label>Date To</label>
+            <input
+              type="date"
+              class="form-control"
+              [(ngModel)]="filters.date_to"
+            />
+          </div>
+
+          <div class="filter-group">
+            <label>Email</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Filter by email..."
+              [(ngModel)]="filters.email"
+            />
+          </div>
+
+          <div class="filter-group">
+            <label>IP Address</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="e.g., 192.168.1.1"
+              [(ngModel)]="filters.ip_address"
+            />
+          </div>
+
+          <div class="filter-group">
+            <label>Endpoint</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="e.g., /api/bookings"
+              [(ngModel)]="filters.endpoint"
+            />
+          </div>
+
+          <div class="filter-group">
+            <label>Resource Type</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="e.g., bookings"
+              [(ngModel)]="filters.resource_type"
+            />
+          </div>
+
+          <div class="filter-group">
+            <label>Response Status</label>
+            <input
+              type="number"
+              class="form-control"
+              placeholder="e.g., 200, 404"
+              [(ngModel)]="filters.response_status"
+            />
+          </div>
+        </div>
+
+        <!-- Filter Actions -->
+        <div class="filter-actions">
+          <button class="btn btn-primary" (click)="applyFilters()" [disabled]="loading">
+            Apply Filters
+          </button>
+          <button class="btn btn-secondary" (click)="clearFilters()" [disabled]="loading">
+            Clear All
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="logs-content">
+      <!-- Error Message -->
+      <div class="alert alert-error" *ngIf="error">
+        {{ error }}
+      </div>
+
+      <!-- Loading Spinner -->
+      <div class="loading-spinner" *ngIf="loading">
+        <div class="spinner"></div>
+        <p>Loading audit logs...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="!loading && logs.length === 0">
+        <div class="empty-icon">🔍</div>
+        <h3>No audit logs found</h3>
+        <p>Try adjusting your filters or search criteria.</p>
+      </div>
+
+      <!-- Logs Table -->
+      <div class="table-container" *ngIf="!loading && logs.length > 0">
+        <table class="logs-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>User</th>
+              <th>Action</th>
+              <th>Method</th>
+              <th>Endpoint</th>
+              <th>IP Address</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of logs" [class.log-failed]="!log.is_success">
+              <td class="timestamp">{{ formatTimestamp(log.timestamp) }}</td>
+              <td class="user">
+                <div class="user-info">
+                  <strong>{{ log.user_username || 'Anonymous' }}</strong>
+                  <small *ngIf="log.user_email">{{ log.user_email }}</small>
+                </div>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="getActionClass(log.action_type)">
+                  {{ log.action_type_display }}
+                </span>
+              </td>
+              <td>
+                <span class="method-badge method-{{ log.request_method.toLowerCase() }}">
+                  {{ log.request_method }}
+                </span>
+              </td>
+              <td class="endpoint">
+                <code>{{ log.endpoint }}</code>
+              </td>
+              <td>
+                <code>{{ log.ip_address || 'N/A' }}</code>
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClass(log)">
+                  {{ log.response_status || 'N/A' }}
+                </span>
+              </td>
+              <td class="actions">
+                <button class="btn-icon" (click)="viewDetails(log)" title="View details">
+                  👁️
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" *ngIf="!loading && logs.length > 0">
+        <div class="pagination-info">
+          Showing {{ (currentPage - 1) * pageSize + 1 }} - 
+          {{ Math.min(currentPage * pageSize, totalCount) }} of {{ totalCount }} logs
+        </div>
+        <div class="pagination-controls">
+          <button 
+            class="btn btn-sm" 
+            (click)="previousPage()" 
+            [disabled]="!hasPrevious || loading"
+          >
+            ← Previous
+          </button>
+          
+          <button
+            *ngFor="let page of getPageNumbers()"
+            class="btn btn-sm"
+            [class.active]="page === currentPage"
+            (click)="goToPage(page)"
+            [disabled]="loading"
+          >
+            {{ page }}
+          </button>
+          
+          <button 
+            class="btn btn-sm" 
+            (click)="nextPage()" 
+            [disabled]="!hasNext || loading"
+          >
+            Next →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal-overlay" *ngIf="showDetails" (click)="closeDetails()">
+  <div class="modal-content" (click)="$event.stopPropagation()" *ngIf="selectedLog">
+    <div class="modal-header">
+      <h2>Audit Log Details</h2>
+      <button class="btn-close" (click)="closeDetails()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid">
+        <div class="detail-item">
+          <label>Log ID:</label>
+          <span>{{ selectedLog.log_id }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Timestamp:</label>
+          <span>{{ formatTimestamp(selectedLog.timestamp) }}</span>
+        </div>
+        <div class="detail-item">
+          <label>User:</label>
+          <span>{{ selectedLog.user_username || 'Anonymous' }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Email:</label>
+          <span>{{ selectedLog.user_email || 'N/A' }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Action Type:</label>
+          <span class="badge" [ngClass]="getActionClass(selectedLog.action_type)">
+            {{ selectedLog.action_type_display }}
+          </span>
+        </div>
+        <div class="detail-item">
+          <label>Request Method:</label>
+          <span class="method-badge method-{{ selectedLog.request_method.toLowerCase() }}">
+            {{ selectedLog.request_method }}
+          </span>
+        </div>
+        <div class="detail-item full-width">
+          <label>Endpoint:</label>
+          <code>{{ selectedLog.endpoint }}</code>
+        </div>
+        <div class="detail-item">
+          <label>IP Address:</label>
+          <code>{{ selectedLog.ip_address || 'N/A' }}</code>
+        </div>
+        <div class="detail-item">
+          <label>Response Status:</label>
+          <span class="status-badge" [ngClass]="getStatusClass(selectedLog)">
+            {{ selectedLog.response_status || 'N/A' }}
+          </span>
+        </div>
+        <div class="detail-item">
+          <label>Success:</label>
+          <span [class.text-success]="selectedLog.is_success" [class.text-error]="!selectedLog.is_success">
+            {{ selectedLog.is_success ? 'Yes' : 'No' }}
+          </span>
+        </div>
+        <div class="detail-item">
+          <label>Resource Type:</label>
+          <span>{{ selectedLog.resource_type || 'N/A' }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Resource ID:</label>
+          <span>{{ selectedLog.resource_id || 'N/A' }}</span>
+        </div>
+        <div class="detail-item full-width">
+          <label>Description:</label>
+          <p>{{ selectedLog.description }}</p>
+        </div>
+        <div class="detail-item full-width" *ngIf="selectedLog.error_message">
+          <label>Error Message:</label>
+          <pre class="error-message">{{ selectedLog.error_message }}</pre>
+        </div>
+        <div class="detail-item full-width" *ngIf="selectedLog.user_agent">
+          <label>User Agent:</label>
+          <code class="user-agent">{{ selectedLog.user_agent }}</code>
+        </div>
+        <div class="detail-item full-width" *ngIf="selectedLog.request_data_json">
+          <label>Request Data:</label>
+          <pre class="request-data">{{ selectedLog.request_data_json | json }}</pre>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeDetails()">Close</button>
+    </div>
+  </div>
+</div>

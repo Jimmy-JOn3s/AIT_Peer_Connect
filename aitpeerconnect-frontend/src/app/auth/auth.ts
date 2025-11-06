@@ -28,17 +28,24 @@ export class Auth {
           // Try to decode JWT to extract user id and store it for client-side use
           try {
             const payload = JSON.parse(atob(res.access.split('.')[1]));
+            console.log('JWT Payload decoded:', payload); // Debug log
+            
             if (payload.user_id) {
               localStorage.setItem('current_user_id', String(payload.user_id));
+              console.log('Stored user_id:', payload.user_id);
             }
             if (payload.username) {
               localStorage.setItem('current_username', payload.username);
+              console.log('Stored username:', payload.username);
             }
             if (payload.role) {
               localStorage.setItem('current_user_role', payload.role);
+              console.log('Stored role:', payload.role);
+            } else {
+              console.warn('No role found in JWT payload!');
             }
           } catch (e) {
-            // ignore decode errors
+            console.error('Error decoding JWT token:', e);
           }
         }
         if (res.refresh) {

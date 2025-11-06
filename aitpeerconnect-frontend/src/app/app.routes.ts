@@ -54,6 +54,11 @@ export const routes: Routes = [
     loadComponent: () => import('./admin-bookings/admin-bookings').then(m => m.AdminBookingsComponent),
     canActivate: [adminGuard] // show admin bookings only if admin
   },
+  {
+    path: 'admin/audit-logs',
+    loadComponent: () => import('./audit-logs/audit-logs.component').then(m => m.AuditLogsComponent),
+    canActivate: [adminGuard] // show audit logs only if admin
+  },
 
   { path: '**', redirectTo: 'landing' } // fallback
 ];

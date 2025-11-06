@@ -11,6 +11,7 @@
     <li><a routerLink="/facilities">Facilities</a></li>
     <li><a routerLink="/my-bookings">My Bookings</a></li>
     <li *ngIf="isAdmin"><a routerLink="/admin/bookings" class="admin-link">Admin Bookings</a></li>
+    <li *ngIf="isAdmin"><a routerLink="/admin/audit-logs" class="admin-link">🛡️ Audit Logs</a></li>
   </ul>
 </ng-container>
 

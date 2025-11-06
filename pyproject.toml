@@ -18,7 +18,8 @@ dependencies = [
     "pytest (>=8.4.2,<9.0.0)",
     "pytest-django (>=4.11.1,<5.0.0)",
     "pytest-cov (>=7.0.0,<8.0.0)",
-    "gunicorn (>=23.0.0,<24.0.0)"
+    "gunicorn (>=23.0.0,<24.0.0)",
+    "django-filter (>=25.2,<26.0)"
 ]
 
 
