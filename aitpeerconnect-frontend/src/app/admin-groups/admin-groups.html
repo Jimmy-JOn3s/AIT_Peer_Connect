@@ -1,0 +1,27 @@
+<div class="admin-groups">
+  <div class="page-header">
+    <h1>Group Management</h1>
+    <button class="btn-primary" (click)="loadGroups()">🔄 Refresh</button>
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading groups...</div>
+  <div class="error" *ngIf="error">{{ error }}</div>
+
+  <div class="groups-grid" *ngIf="!loading && !error">
+    <div class="group-card" *ngFor="let group of groups">
+      <h3>{{ group.name }}</h3>
+      <p><strong>Subject:</strong> {{ group.subject }}</p>
+      <p><strong>Max Members:</strong> {{ group.max_members }}</p>
+      <p><strong>Status:</strong> 
+        <span [class.active]="group.is_active">{{ group.is_active ? 'Active' : 'Inactive' }}</span>
+      </p>
+      <p>{{ group.description }}</p>
+      <div class="actions">
+        <button class="btn-toggle" (click)="toggleActive(group)">
+          {{ group.is_active ? 'Deactivate' : 'Activate' }}
+        </button>
+        <button class="btn-delete" (click)="deleteGroup(group.id)">🗑️ Delete</button>
+      </div>
+    </div>
+  </div>
+</div>

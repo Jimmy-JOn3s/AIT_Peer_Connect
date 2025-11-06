@@ -1,0 +1,154 @@
+<div class="admin-facilities">
+  <div class="page-header">
+    <h1>Facility Management</h1>
+    <button class="btn-primary" (click)="openCreateModal()">
+      ➕ Add New Facility
+    </button>
+  </div>
+
+  <div class="filters">
+    <input 
+      type="text" 
+      [(ngModel)]="searchQuery" 
+      (ngModelChange)="applyFilters()"
+      placeholder="🔍 Search facilities..." 
+      class="search-input"
+    />
+    <select [(ngModel)]="filterType" (ngModelChange)="applyFilters()" class="filter-select">
+      <option value="">All Types</option>
+      <option value="Lab">Lab</option>
+      <option value="Classroom">Classroom</option>
+      <option value="Library">Library</option>
+      <option value="Auditorium">Auditorium</option>
+    </select>
+    <select [(ngModel)]="filterAvailable" (ngModelChange)="applyFilters()" class="filter-select">
+      <option value="">All Status</option>
+      <option value="true">Available</option>
+      <option value="false">Unavailable</option>
+    </select>
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading facilities...</div>
+  <div class="error" *ngIf="error">{{ error }}</div>
+
+  <div class="facilities-grid" *ngIf="!loading && !error">
+    <div class="facility-card" *ngFor="let facility of filteredFacilities">
+      <div class="facility-header">
+        <h3>{{ facility.name }}</h3>
+        <span class="badge" [class.badge-available]="facility.available" [class.badge-unavailable]="!facility.available">
+          {{ facility.available ? '✓ Available' : '✗ Unavailable' }}
+        </span>
+      </div>
+      <div class="facility-details">
+        <p><strong>Type:</strong> {{ facility.type }}</p>
+        <p><strong>Location:</strong> {{ facility.location }}</p>
+        <p><strong>Capacity:</strong> {{ facility.capacity }} people</p>
+        <p *ngIf="facility.description"><strong>Description:</strong> {{ facility.description }}</p>
+      </div>
+      <div class="facility-actions">
+        <button class="btn-edit" (click)="openEditModal(facility)">✏️ Edit</button>
+        <button class="btn-toggle" (click)="toggleAvailability(facility)">
+          {{ facility.available ? '🔒 Disable' : '🔓 Enable' }}
+        </button>
+        <button class="btn-delete" (click)="deleteFacility(facility.id)">🗑️ Delete</button>
+      </div>
+    </div>
+    <div *ngIf="filteredFacilities.length === 0" class="no-data">
+      No facilities found
+    </div>
+  </div>
+
+  <!-- Create Modal -->
+  <div class="modal" *ngIf="showCreateModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create New Facility</h2>
+        <button class="btn-close" (click)="closeCreateModal()">✖️</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Name:</label>
+          <input type="text" [(ngModel)]="newFacility.name" required />
+        </div>
+        <div class="form-group">
+          <label>Type:</label>
+          <select [(ngModel)]="newFacility.type">
+            <option value="Lab">Lab</option>
+            <option value="Classroom">Classroom</option>
+            <option value="Library">Library</option>
+            <option value="Auditorium">Auditorium</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Location:</label>
+          <input type="text" [(ngModel)]="newFacility.location" required />
+        </div>
+        <div class="form-group">
+          <label>Capacity:</label>
+          <input type="number" [(ngModel)]="newFacility.capacity" min="1" required />
+        </div>
+        <div class="form-group">
+          <label>Description:</label>
+          <textarea [(ngModel)]="newFacility.description" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" [(ngModel)]="newFacility.available" />
+            Available
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeCreateModal()">Cancel</button>
+        <button class="btn-primary" (click)="createFacility()">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal" *ngIf="showEditModal && selectedFacility">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Facility</h2>
+        <button class="btn-close" (click)="closeEditModal()">✖️</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Name:</label>
+          <input type="text" [(ngModel)]="selectedFacility.name" required />
+        </div>
+        <div class="form-group">
+          <label>Type:</label>
+          <select [(ngModel)]="selectedFacility.type">
+            <option value="Lab">Lab</option>
+            <option value="Classroom">Classroom</option>
+            <option value="Library">Library</option>
+            <option value="Auditorium">Auditorium</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Location:</label>
+          <input type="text" [(ngModel)]="selectedFacility.location" required />
+        </div>
+        <div class="form-group">
+          <label>Capacity:</label>
+          <input type="number" [(ngModel)]="selectedFacility.capacity" min="1" required />
+        </div>
+        <div class="form-group">
+          <label>Description:</label>
+          <textarea [(ngModel)]="selectedFacility.description" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" [(ngModel)]="selectedFacility.available" />
+            Available
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeEditModal()">Cancel</button>
+        <button class="btn-primary" (click)="updateFacility()">Update</button>
+      </div>
+    </div>
+  </div>
+</div>

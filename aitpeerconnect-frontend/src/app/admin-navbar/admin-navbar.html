@@ -1,0 +1,72 @@
+<nav class="admin-navbar">
+  <div class="navbar-container">
+
+
+    <ul class="navbar-links">
+      <li>
+        <a routerLink="/admin/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+          <span class="nav-icon">📊</span>
+          Dashboard
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/users" routerLinkActive="active">
+          <span class="nav-icon">👥</span>
+          Users
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/groups" routerLinkActive="active">
+          <span class="nav-icon">👨‍👩‍👧‍👦</span>
+          Groups
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/facilities" routerLinkActive="active">
+          <span class="nav-icon">🏢</span>
+          Facilities
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/bookings" routerLinkActive="active">
+          <span class="nav-icon">📅</span>
+          Bookings
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/discussions" routerLinkActive="active">
+          <span class="nav-icon">💬</span>
+          Discussions
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/feedback" routerLinkActive="active">
+          <span class="nav-icon">⭐</span>
+          Feedback
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/audit-logs" routerLinkActive="active">
+          <span class="nav-icon">🛡️</span>
+          Audit Logs
+        </a>
+      </li>
+    </ul>
+
+    <div class="navbar-actions">
+      <div class="user-info" *ngIf="username">
+        <span class="user-icon">👨‍💼</span>
+        <span class="username">{{ username }}</span>
+        <span class="admin-badge">ADMIN</span>
+      </div>
+      <button class="btn-switch" (click)="switchToUserMode()" title="Switch to User Mode">
+        <span class="switch-icon">🔄</span>
+        User Mode
+      </button>
+      <button class="btn-logout" (click)="logout()">
+        <span class="logout-icon">🚪</span>
+        Logout
+      </button>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,124 @@
+<div class="admin-dashboard">
+  <div class="dashboard-header">
+    <h1>Admin Dashboard</h1>
+    <button class="btn-switch-mode" (click)="switchToUserMode()">
+      🔄 Switch to User Mode
+    </button>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    <p>Loading dashboard data...</p>
+  </div>
+
+  <div class="error" *ngIf="error">
+    <p>{{ error }}</p>
+    <button (click)="loadDashboardData()">Retry</button>
+  </div>
+
+  <div class="dashboard-content" *ngIf="!loading && !error && systemOverview">
+    <!-- Quick Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card users" (click)="navigateTo('/admin/users')">
+        <div class="stat-icon">👥</div>
+        <div class="stat-info">
+          <h3>{{ systemOverview.users.total }}</h3>
+          <p>Total Users</p>
+          <span class="stat-detail">{{ systemOverview.users.admins }} admins</span>
+          <span class="stat-detail new">+{{ systemOverview.users.new_this_month }} this month</span>
+        </div>
+      </div>
+
+      <div class="stat-card groups" (click)="navigateTo('/admin/groups')">
+        <div class="stat-icon">👨‍👩‍👧‍👦</div>
+        <div class="stat-info">
+          <h3>{{ systemOverview.groups.total }}</h3>
+          <p>Study Groups</p>
+          <span class="stat-detail">{{ systemOverview.groups.active }} active</span>
+          <span class="stat-detail">{{ systemOverview.groups.total_members }} members</span>
+        </div>
+      </div>
+
+      <div class="stat-card facilities" (click)="navigateTo('/admin/facilities')">
+        <div class="stat-icon">🏢</div>
+        <div class="stat-info">
+          <h3>{{ systemOverview.facilities.total }}</h3>
+          <p>Facilities</p>
+          <span class="stat-detail">{{ systemOverview.facilities.available }} available</span>
+          <span class="stat-detail">{{ systemOverview.facilities.total_bookings }} bookings</span>
+        </div>
+      </div>
+
+      <div class="stat-card discussions" (click)="navigateTo('/admin/discussions')">
+        <div class="stat-icon">💬</div>
+        <div class="stat-info">
+          <h3>{{ systemOverview.discussions.total }}</h3>
+          <p>Discussions</p>
+          <span class="stat-detail">{{ systemOverview.discussions.total_comments }} comments</span>
+          <span class="stat-detail pending" *ngIf="systemOverview.discussions.pending_comments > 0">
+            {{ systemOverview.discussions.pending_comments }} pending
+          </span>
+        </div>
+      </div>
+
+      <div class="stat-card bookings" (click)="navigateTo('/admin/bookings')">
+        <div class="stat-icon">📅</div>
+        <div class="stat-info">
+          <h3>{{ systemOverview.facilities.total_bookings }}</h3>
+          <p>Total Bookings</p>
+          <span class="stat-detail">Facility reservations</span>
+        </div>
+      </div>
+
+      <div class="stat-card feedback" (click)="navigateTo('/admin/feedback')">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-info">
+          <h3>{{ systemOverview.feedback.total }}</h3>
+          <p>Feedback</p>
+          <span class="stat-detail">
+            {{ systemOverview.feedback.average_rating.toFixed(1) }} avg rating
+          </span>
+        </div>
+      </div>
+
+      <div class="stat-card audit" (click)="navigateTo('/admin/audit-logs')">
+        <div class="stat-icon">🛡️</div>
+        <div class="stat-info">
+          <h3>Audit</h3>
+          <p>Security Logs</p>
+          <span class="stat-detail">View all activity</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <h2>Quick Actions</h2>
+      <div class="actions-grid">
+        <button class="action-btn" (click)="navigateTo('/admin/users/new')">
+          <span class="action-icon">➕</span>
+          Add New User
+        </button>
+        <button class="action-btn" (click)="navigateTo('/admin/facilities/new')">
+          <span class="action-icon">🏢</span>
+          Create Facility
+        </button>
+        <button class="action-btn" (click)="navigateTo('/admin/groups/new')">
+          <span class="action-icon">👥</span>
+          Create Group
+        </button>
+        <button class="action-btn" (click)="navigateTo('/admin/bookings')">
+          <span class="action-icon">📋</span>
+          Manage Bookings
+        </button>
+        <button class="action-btn" (click)="navigateTo('/admin/discussions')">
+          <span class="action-icon">✅</span>
+          Moderate Discussions
+        </button>
+        <button class="action-btn" (click)="navigateTo('/admin/feedback')">
+          <span class="action-icon">📊</span>
+          View Feedback
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

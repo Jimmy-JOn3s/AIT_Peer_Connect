@@ -4,12 +4,11 @@ import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Auth } from '../auth';
 import { UserService } from '../../services/user';
-import { NavbarComponent } from '../../navbar/navbar'; // ✅ add this import
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, NavbarComponent],
+  imports: [CommonModule, FormsModule],
   templateUrl: './login.html',
   styleUrls: ['./login.css'],
 })

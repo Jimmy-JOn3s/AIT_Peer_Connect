@@ -4,12 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { FacilityService, Facility } from '../services/facility.service';
 import { Booking } from '../services/booking.service';
 import { Auth } from '../auth/auth';
-import { NavbarComponent } from '../navbar/navbar';
 import { BookingFormComponent } from '../booking-form/booking-form';
 
 @Component({
   selector: 'app-facilities',
-  imports: [CommonModule, FormsModule, NavbarComponent, BookingFormComponent],
+  imports: [CommonModule, FormsModule, BookingFormComponent],
   templateUrl: './facilities.html',
   styleUrl: './facilities.css',
 })

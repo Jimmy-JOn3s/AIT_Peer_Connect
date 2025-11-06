@@ -60,6 +60,7 @@ export class Auth {
     localStorage.removeItem('current_user_id');
     localStorage.removeItem('current_username');
     localStorage.removeItem('current_user_role');
+    localStorage.removeItem('admin_mode'); // Clear admin mode on logout
   }
 
   getAccessToken(): string | null {

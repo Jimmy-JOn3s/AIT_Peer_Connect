@@ -5,11 +5,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DiscussionService, Discussion, Comment } from '../services/discussion.service';
 import { StudyGroupService, StudyGroup, GroupMember } from '../services/study-group.service';
 import { Auth } from '../auth/auth';
-import { NavbarComponent } from '../navbar/navbar';
 
 @Component({
   selector: 'app-discussions',
-  imports: [CommonModule, FormsModule, NavbarComponent],
+  imports: [CommonModule, FormsModule],
   templateUrl: './discussions.html',
   styleUrl: './discussions.css',
 })

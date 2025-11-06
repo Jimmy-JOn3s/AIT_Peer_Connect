@@ -3,11 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BookingService, Booking } from '../services/booking.service';
 import { Auth } from '../auth/auth';
-import { NavbarComponent } from '../navbar/navbar';
 
 @Component({
   selector: 'app-user-bookings',
-  imports: [CommonModule, FormsModule, NavbarComponent],
+  imports: [CommonModule, FormsModule],
   templateUrl: './user-bookings.html',
   styleUrl: './user-bookings.css',
 })

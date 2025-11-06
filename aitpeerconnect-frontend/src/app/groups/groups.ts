@@ -6,11 +6,10 @@ import { StudyGroupService, StudyGroup, GroupMember } from '../services/study-gr
 import { DiscussionService, Discussion } from '../services/discussion.service';
 import { Auth } from '../auth/auth';
 import { forkJoin } from 'rxjs';
-import { NavbarComponent } from '../navbar/navbar';
 
 @Component({
   selector: 'app-groups',
-  imports: [CommonModule, FormsModule, NavbarComponent],
+  imports: [CommonModule, FormsModule],
   templateUrl: './groups.html',
   styleUrl: './groups.css',
 })

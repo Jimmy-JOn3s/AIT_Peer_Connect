@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { Auth } from '../auth/auth';
+import { AdminModeService } from '../services/admin-mode.service';
 
 @Component({
   selector: 'app-navbar',
@@ -13,6 +14,7 @@ import { Auth } from '../auth/auth';
 export class NavbarComponent {
   private authService = inject(Auth);
   private router = inject(Router);
+  private adminModeService = inject(AdminModeService);
 
   get isAuthenticated(): boolean {
     return this.authService.isLoggedIn();
@@ -22,8 +24,15 @@ export class NavbarComponent {
     return this.authService.isAdmin();
   }
 
-  logout() {
+  switchToAdminMode(): void {
+    if (this.adminModeService.switchToAdminMode()) {
+      this.router.navigate(['/admin/dashboard']);
+    }
+  }
+
+  logout(): void {
     this.authService.logout();
+    this.adminModeService.clearMode();
     this.router.navigate(['/login']); // redirect after logout
   }
 }

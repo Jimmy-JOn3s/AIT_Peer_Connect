@@ -49,6 +49,38 @@ export const routes: Routes = [
     loadComponent: () => import('./user-bookings/user-bookings').then(m => m.UserBookings),
     canActivate: [authGuard] // show bookings only if logged in
   },
+  
+  // Admin Routes
+  {
+    path: 'admin/dashboard',
+    loadComponent: () => import('./admin-dashboard/admin-dashboard').then(m => m.AdminDashboardComponent),
+    canActivate: [adminGuard]
+  },
+  {
+    path: 'admin/users',
+    loadComponent: () => import('./admin-users/admin-users').then(m => m.AdminUsersComponent),
+    canActivate: [adminGuard]
+  },
+  {
+    path: 'admin/facilities',
+    loadComponent: () => import('./admin-facilities/admin-facilities').then(m => m.AdminFacilitiesComponent),
+    canActivate: [adminGuard]
+  },
+  {
+    path: 'admin/groups',
+    loadComponent: () => import('./admin-groups/admin-groups').then(m => m.AdminGroupsComponent),
+    canActivate: [adminGuard]
+  },
+  {
+    path: 'admin/discussions',
+    loadComponent: () => import('./admin-discussions/admin-discussions').then(m => m.AdminDiscussionsComponent),
+    canActivate: [adminGuard]
+  },
+  {
+    path: 'admin/feedback',
+    loadComponent: () => import('./admin-feedback/admin-feedback').then(m => m.AdminFeedbackComponent),
+    canActivate: [adminGuard]
+  },
   {
     path: 'admin/bookings',
     loadComponent: () => import('./admin-bookings/admin-bookings').then(m => m.AdminBookingsComponent),

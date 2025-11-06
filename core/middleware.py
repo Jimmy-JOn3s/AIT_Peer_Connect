@@ -27,9 +27,10 @@ class AuditLogMiddleware(MiddlewareMixin):
         super().__init__(get_response)
     
     def process_request(self, request):
-        """Store request start time"""
+        """Store request start time and user info"""
+        # User will be populated by AuthenticationMiddleware which runs before us
+        # For DRF views with JWT, the user is populated during view dispatch
         request._audit_log_data = {
-            'user': request.user if hasattr(request, 'user') and request.user.is_authenticated else None,
             'endpoint': request.path,
             'method': request.method,
             'ip': self.get_client_ip(request),
@@ -46,6 +47,11 @@ class AuditLogMiddleware(MiddlewareMixin):
         # Get stored request data
         audit_data = getattr(request, '_audit_log_data', {})
         
+        # Get the authenticated user (check at response time to capture JWT auth)
+        user = None
+        if hasattr(request, 'user') and request.user.is_authenticated:
+            user = request.user
+        
         # Determine action type based on method and path
         action_type = self.determine_action_type(request, response)
         
@@ -58,7 +64,7 @@ class AuditLogMiddleware(MiddlewareMixin):
         # Create audit log entry
         try:
             AuditLog.objects.create(
-                user=audit_data.get('user'),
+                user=user,
                 action_type=action_type,
                 endpoint=audit_data.get('endpoint', '')[:500],
                 request_method=audit_data.get('method', ''),
@@ -69,7 +75,7 @@ class AuditLogMiddleware(MiddlewareMixin):
                 request_data=json.dumps(request_data)[:5000] if request_data else '',
                 response_status=response.status_code,
                 is_success=200 <= response.status_code < 400,
-                description=self.generate_description(request, action_type),
+                description=self.generate_description(request, action_type, user),
             )
         except Exception as e:
             # Don't break the request if audit logging fails
@@ -211,9 +217,9 @@ class AuditLogMiddleware(MiddlewareMixin):
             return [self.sanitize_data(item) for item in data]
         return data
     
-    def generate_description(self, request, action_type):
+    def generate_description(self, request, action_type, user=None):
         """Generate a human-readable description"""
-        user = getattr(request, 'user', None)
+        # Use the passed user parameter which is checked at response time
         user_str = user.username if user and user.is_authenticated else 'Anonymous'
         method = request.method
         path = request.path

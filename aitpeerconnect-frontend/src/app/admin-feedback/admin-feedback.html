@@ -1,0 +1,25 @@
+<div class="admin-feedback">
+  <div class="page-header">
+    <h1>Feedback Management</h1>
+    <button class="btn-primary" (click)="loadFeedback()">🔄 Refresh</button>
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading feedback...</div>
+  <div class="error" *ngIf="error">{{ error }}</div>
+
+  <div class="feedback-list" *ngIf="!loading && !error">
+    <div class="feedback-item" *ngFor="let item of feedback">
+      <div class="rating">
+        <span *ngFor="let star of getStars(item.rating)">⭐</span>
+        <span class="rating-value">{{ item.rating }}/5</span>
+      </div>
+      <p class="comment">{{ item.comment }}</p>
+      <div class="meta">
+        <span>User ID: {{ item.user }}</span>
+        <span>Facility ID: {{ item.facility }}</span>
+        <span>{{ item.created_at | date:'short' }}</span>
+      </div>
+      <button class="btn-delete" (click)="deleteFeedback(item.id)">🗑️ Delete</button>
+    </div>
+  </div>
+</div>

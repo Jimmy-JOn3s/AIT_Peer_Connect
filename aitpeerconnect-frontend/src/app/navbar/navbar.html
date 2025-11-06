@@ -1,17 +1,15 @@
 <nav class="navbar">
   <div class="navbar-logo">
-    <a href="#">AIT Peer Connect</a>
+    <a routerLink="/home">AIT Peer Connect</a>
   </div>
 <ng-container *ngIf="isAuthenticated">
   <ul class="navbar-links">
 
-    <li><a href="#">Dashboard</a></li>
+    <li><a routerLink="/home">Dashboard</a></li>
     <li><a routerLink="/groups">Groups</a></li>
     <li><a routerLink="/discussions">Discussions</a></li>
     <li><a routerLink="/facilities">Facilities</a></li>
     <li><a routerLink="/my-bookings">My Bookings</a></li>
-    <li *ngIf="isAdmin"><a routerLink="/admin/bookings" class="admin-link">Admin Bookings</a></li>
-    <li *ngIf="isAdmin"><a routerLink="/admin/audit-logs" class="admin-link">🛡️ Audit Logs</a></li>
   </ul>
 </ng-container>
 
@@ -22,6 +20,9 @@
   </ng-container>
 
   <ng-container *ngIf="isAuthenticated">
+    <button class="btn-admin-switch" *ngIf="isAdmin" (click)="switchToAdminMode()" title="Switch to Admin Mode">
+      ⚡ Admin Mode
+    </button>
     <button class="btn-logout" (click)="logout()">Logout</button>
   </ng-container>
 </div>

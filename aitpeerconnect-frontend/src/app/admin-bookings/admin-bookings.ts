@@ -6,7 +6,6 @@ import { BookingService } from '../services/booking.service';
 import { FacilityService, Facility } from '../services/facility.service';
 import { StudyGroupService, StudyGroup } from '../services/study-group.service';
 import { Auth } from '../auth/auth';
-import { NavbarComponent } from '../navbar/navbar';
 
 interface AdminBooking {
   booking_id: number;
@@ -38,7 +37,7 @@ interface BookingFilters {
 @Component({
   selector: 'app-admin-bookings',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, NavbarComponent],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './admin-bookings.html',
   styleUrls: ['./admin-bookings.css']
 })

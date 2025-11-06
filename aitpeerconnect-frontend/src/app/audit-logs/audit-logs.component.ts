@@ -11,12 +11,11 @@ import {
   AuditLogStats,
   ACTION_TYPES,
 } from '../services/audit-log.service';
-import { NavbarComponent } from '../navbar/navbar';
 
 @Component({
   selector: 'app-audit-logs',
   standalone: true,
-  imports: [CommonModule, FormsModule, NavbarComponent],
+  imports: [CommonModule, FormsModule],
   templateUrl: './audit-logs.component.html',
   styleUrls: ['./audit-logs.component.css'],
 })

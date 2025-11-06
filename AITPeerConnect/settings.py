@@ -101,9 +101,13 @@ SIMPLE_JWT = {
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',  # Required for sessions
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
-    'core.middleware.AuditLogMiddleware',  # Audit logging middleware
+    'django.contrib.auth.middleware.AuthenticationMiddleware',  # Required to populate request.user
+    'django.contrib.messages.middleware.MessageMiddleware',  # Required for messages framework
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',  # Security middleware
+    'core.middleware.AuditLogMiddleware',  # Audit logging middleware (must be AFTER AuthenticationMiddleware)
 ]
 
 

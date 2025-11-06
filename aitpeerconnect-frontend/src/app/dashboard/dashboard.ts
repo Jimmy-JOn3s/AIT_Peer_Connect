@@ -3,10 +3,10 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { DashboardService, UserDashboardStats, QuickStats } from '../services/dashboard.service';
 import { Auth } from '../auth/auth';
-import { NavbarComponent } from '../navbar/navbar';
+
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule, RouterModule, NavbarComponent],
+  imports: [CommonModule, RouterModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
