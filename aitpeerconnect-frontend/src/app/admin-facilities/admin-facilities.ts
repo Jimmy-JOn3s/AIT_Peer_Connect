@@ -1,7 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminFacilityService, AdminFacility } from '../services/admin-facility.service';
+import { FacilityService, Facility } from '../services/facility.service';
+import { Auth } from '../auth/auth';
 
 @Component({
   selector: 'app-admin-facilities',
@@ -11,151 +12,300 @@ import { AdminFacilityService, AdminFacility } from '../services/admin-facility.
   styleUrls: ['./admin-facilities.css']
 })
 export class AdminFacilitiesComponent implements OnInit {
-  private facilityService = inject(AdminFacilityService);
+  facilities: Facility[] = [];
+  filteredFacilities: Facility[] = [];
+  availableFacilities: Facility[] = [];
 
-  facilities: AdminFacility[] = [];
-  filteredFacilities: AdminFacility[] = [];
-  loading = true;
-  error: string | null = null;
+  Math = Math;
+  pageSize = 9;
+  currentPage = 1;
+  isLoading = false;
+  error = '';
+  successMessage = '';
+  searchTerm = '';
 
-  searchQuery = '';
-  filterType = '';
-  filterAvailable: string = '';
-  showCreateModal = false;
-  showEditModal = false;
-  selectedFacility: AdminFacility | null = null;
-
-  newFacility = {
+  // Form data
+  showForm = false;
+  editingFacility: Facility | null = null;
+  formData: Facility = {
     name: '',
-    type: '',
-    capacity: 0,
-    location: '',
-    available: true,
-    description: ''
+    type: 'room',
+    capacity: 1,
+    location: ''
   };
+
+  // View details modal
+  showDetailsModal = false;
+  selectedFacility: Facility | null = null;
+
+  // Filter options
+  filterByType = '';
+  showOnlyAvailable = false;
+
+  constructor(
+    private facilityService: FacilityService,
+    private auth: Auth
+  ) {}
 
   ngOnInit(): void {
     this.loadFacilities();
+    this.loadAvailableFacilities();
   }
 
   loadFacilities(): void {
-    this.loading = true;
-    this.error = null;
-
-    this.facilityService.getAllFacilities().subscribe({
-      next: (data) => {
-        this.facilities = data;
-        this.filteredFacilities = [...this.facilities];
-        this.loading = false;
+    this.isLoading = true;
+    this.error = '';
+    
+    this.facilityService.getFacilities().subscribe({
+      next: (facilities) => {
+        this.facilities = facilities;
+        this.currentPage = 1;
+        this.filterFacilities();
+        this.isLoading = false;
       },
       error: (err) => {
+        this.error = 'Failed to load facilities. Please try again.';
+        this.isLoading = false;
         console.error('Error loading facilities:', err);
-        this.error = 'Failed to load facilities';
-        this.loading = false;
       }
     });
   }
 
-  applyFilters(): void {
-    this.filteredFacilities = this.facilities.filter(facility => {
-      const matchesSearch = !this.searchQuery || 
-        facility.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-        facility.location.toLowerCase().includes(this.searchQuery.toLowerCase());
-      
-      const matchesType = !this.filterType || facility.type === this.filterType;
-      
-      let matchesAvailable = true;
-      if (this.filterAvailable === 'true') matchesAvailable = facility.available;
-      if (this.filterAvailable === 'false') matchesAvailable = !facility.available;
-
-      return matchesSearch && matchesType && matchesAvailable;
-    });
-  }
-
-  openCreateModal(): void {
-    this.newFacility = { name: '', type: '', capacity: 0, location: '', available: true, description: '' };
-    this.showCreateModal = true;
-  }
-
-  closeCreateModal(): void {
-    this.showCreateModal = false;
-  }
-
-  createFacility(): void {
-    this.facilityService.createFacility(this.newFacility).subscribe({
-      next: (facility) => {
-        this.facilities.push(facility);
-        this.applyFilters();
-        this.closeCreateModal();
-        alert('Facility created successfully!');
+  loadAvailableFacilities(): void {
+    this.facilityService.getAvailableFacilities().subscribe({
+      next: (response) => {
+        this.availableFacilities = response.available_facilities;
+        this.currentPage = 1;
+        this.filterFacilities();
       },
       error: (err) => {
-        console.error('Error creating facility:', err);
-        alert('Failed to create facility');
+        console.warn('Failed to load available facilities:', err);
       }
     });
   }
 
-  openEditModal(facility: AdminFacility): void {
-    this.selectedFacility = { ...facility };
-    this.showEditModal = true;
+  filterFacilities(): void {
+    let filtered = [...this.facilities];
+
+    // Search filter
+    if (this.searchTerm.trim()) {
+      const term = this.searchTerm.toLowerCase();
+      filtered = filtered.filter(facility =>
+        facility.name.toLowerCase().includes(term) ||
+        facility.location.toLowerCase().includes(term) ||
+        facility.type.toLowerCase().includes(term)
+      );
+    }
+
+    // Type filter
+    if (this.filterByType) {
+      filtered = filtered.filter(facility => facility.type === this.filterByType);
+    }
+
+    // Availability filter
+    if (this.showOnlyAvailable) {
+      const availableIds = this.availableFacilities.map(f => f.facility_id);
+      filtered = filtered.filter(facility => availableIds.includes(facility.facility_id));
+    }
+
+    this.filteredFacilities = filtered;
+    this.currentPage = 1;
   }
 
-  closeEditModal(): void {
-    this.showEditModal = false;
+  // Pagination helpers
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredFacilities.length / this.pageSize));
+  }
+
+  get pagedFacilities(): Facility[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.filteredFacilities.slice(start, start + this.pageSize);
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages) return;
+    this.currentPage = page;
+  }
+
+  prevPage(): void { this.goToPage(this.currentPage - 1); }
+  nextPage(): void { this.goToPage(this.currentPage + 1); }
+
+  showCreateForm(): void {
+    this.editingFacility = null;
+    this.formData = {
+      name: '',
+      type: 'room',
+      capacity: 1,
+      location: ''
+    };
+    this.showForm = true;
+    this.error = '';
+    this.successMessage = '';
+  }
+
+  showEditForm(facility: Facility): void {
+    this.editingFacility = facility;
+    this.formData = {
+      name: facility.name,
+      type: facility.type,
+      capacity: facility.capacity,
+      location: facility.location
+    };
+    this.showForm = true;
+    this.error = '';
+    this.successMessage = '';
+  }
+
+  cancelForm(): void {
+    this.showForm = false;
+    this.editingFacility = null;
+    this.formData = {
+      name: '',
+      type: 'room',
+      capacity: 1,
+      location: ''
+    };
+    this.error = '';
+    this.successMessage = '';
+  }
+
+  saveFacility(): void {
+    if (!this.formData.name.trim() || !this.formData.location.trim() || this.formData.capacity < 1) {
+      this.error = 'Please fill in all required fields with valid values.';
+      return;
+    }
+
+    this.isLoading = true;
+    this.error = '';
+
+    if (this.editingFacility) {
+      // Update existing facility
+      this.facilityService.updateFacility(this.editingFacility.facility_id!, this.formData).subscribe({
+        next: (updatedFacility) => {
+          const index = this.facilities.findIndex(f => f.facility_id === updatedFacility.facility_id);
+          if (index !== -1) {
+            this.facilities[index] = updatedFacility;
+            this.filterFacilities();
+          }
+          this.successMessage = 'Facility updated successfully!';
+          this.cancelForm();
+          this.isLoading = false;
+        },
+        error: (err) => {
+          if (err.status === 403) {
+            this.error = 'You do not have permission to update facilities.';
+          } else {
+            this.error = 'Failed to update facility. Please try again.';
+          }
+          this.isLoading = false;
+          console.error('Error updating facility:', err);
+        }
+      });
+    } else {
+      // Create new facility
+      this.facilityService.createFacility(this.formData).subscribe({
+        next: (newFacility) => {
+          this.facilities.push(newFacility);
+          this.filterFacilities();
+          this.successMessage = 'Facility created successfully!';
+          this.cancelForm();
+          this.isLoading = false;
+        },
+        error: (err) => {
+          if (err.status === 403) {
+            this.error = 'You do not have permission to create facilities.';
+          } else {
+            this.error = 'Failed to create facility. Please try again.';
+          }
+          this.isLoading = false;
+          console.error('Error creating facility:', err);
+        }
+      });
+    }
+  }
+
+  deleteFacility(facility: Facility): void {
+    if (!confirm(`Are you sure you want to delete "${facility.name}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    this.isLoading = true;
+    this.error = '';
+
+    this.facilityService.deleteFacility(facility.facility_id!).subscribe({
+      next: () => {
+        this.facilities = this.facilities.filter(f => f.facility_id !== facility.facility_id);
+        this.filterFacilities();
+        this.successMessage = 'Facility deleted successfully!';
+        this.isLoading = false;
+      },
+      error: (err) => {
+        if (err.status === 403) {
+          this.error = 'You do not have permission to delete facilities.';
+        } else {
+          this.error = 'Failed to delete facility. Please try again.';
+        }
+        this.isLoading = false;
+        console.error('Error deleting facility:', err);
+      }
+    });
+  }
+
+  showFacilityDetails(facility: Facility): void {
+    this.selectedFacility = facility;
+    this.showDetailsModal = true;
+    this.error = '';
+    this.successMessage = '';
+  }
+
+  closeDetailsModal(): void {
+    this.showDetailsModal = false;
     this.selectedFacility = null;
   }
 
-  updateFacility(): void {
-    if (!this.selectedFacility) return;
+  dismissMessage(): void {
+    this.error = '';
+    this.successMessage = '';
+  }
 
-    this.facilityService.updateFacility(this.selectedFacility.id, this.selectedFacility).subscribe({
-      next: (updatedFacility) => {
-        const index = this.facilities.findIndex(f => f.id === updatedFacility.id);
-        if (index !== -1) {
-          this.facilities[index] = updatedFacility;
-          this.applyFilters();
-        }
-        this.closeEditModal();
-        alert('Facility updated successfully!');
-      },
-      error: (err) => {
-        console.error('Error updating facility:', err);
-        alert('Failed to update facility');
-      }
+  isLoggedIn(): boolean {
+    return this.auth.isLoggedIn();
+  }
+
+  isAdmin(): boolean {
+    return this.auth.isAdmin();
+  }
+
+  getFacilityTypeLabel(type: string): string {
+    const typeLabels: {[key: string]: string} = {
+      'room': 'Study Room',
+      'lab': 'Computer Lab',
+      'library': 'Library Space',
+      'conference': 'Conference Room',
+      'other': 'Other'
+    };
+    return typeLabels[type] || type;
+  }
+
+  isFacilityAvailable(facility: Facility): boolean {
+    return this.availableFacilities.some(af => af.facility_id === facility.facility_id);
+  }
+
+  formatDate(dateString: string): string {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
     });
   }
 
-  deleteFacility(facilityId: number): void {
-    if (!confirm('Are you sure you want to delete this facility?')) return;
-
-    this.facilityService.deleteFacility(facilityId).subscribe({
-      next: () => {
-        this.facilities = this.facilities.filter(f => f.id !== facilityId);
-        this.applyFilters();
-        alert('Facility deleted successfully!');
-      },
-      error: (err) => {
-        console.error('Error deleting facility:', err);
-        alert('Failed to delete facility');
-      }
-    });
+  onTypeFilterChange(): void {
+    this.filterFacilities();
   }
 
-  toggleAvailability(facility: AdminFacility): void {
-    this.facilityService.toggleAvailability(facility.id, !facility.available).subscribe({
-      next: (updatedFacility) => {
-        const index = this.facilities.findIndex(f => f.id === updatedFacility.id);
-        if (index !== -1) {
-          this.facilities[index] = updatedFacility;
-          this.applyFilters();
-        }
-        alert('Facility availability updated!');
-      },
-      error: (err) => {
-        console.error('Error toggling availability:', err);
-        alert('Failed to update facility availability');
-      }
-    });
+  onAvailabilityFilterChange(): void {
+    this.filterFacilities();
   }
 }

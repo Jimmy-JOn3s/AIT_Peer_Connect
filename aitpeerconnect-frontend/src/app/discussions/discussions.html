@@ -17,6 +17,12 @@
       </p>
     </div>
 
+    <!-- Admin Info Note -->
+    <div class="admin-info-note" *ngIf="isAdmin()">
+      <span class="info-icon">ℹ️</span>
+      <span>You can view all discussions across all groups. Use the admin panel for management features.</span>
+    </div>
+
     <!-- Filter Controls -->
     <div class="filter-controls">
       <div class="filter-group">

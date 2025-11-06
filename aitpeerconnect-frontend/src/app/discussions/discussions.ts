@@ -356,6 +356,10 @@ export class Discussions implements OnInit {
     return this.auth.isLoggedIn();
   }
 
+  isAdmin(): boolean {
+    return this.auth.isAdmin();
+  }
+
   dismissMessage(): void {
     this.successMessage = '';
     this.error = '';

@@ -2,14 +2,6 @@
   <!-- Header -->
   <div class="facilities-header">
     <h1>Study Facilities</h1>
-    <button 
-      *ngIf="isAdmin()" 
-      class="btn-primary" 
-      (click)="showCreateForm()" 
-      [disabled]="isLoading"
-    >
-      Add New Facility
-    </button>
   </div>
 
   <!-- Success/Error Messages -->
@@ -60,80 +52,6 @@
   <div *ngIf="isLoading" class="loading">
     <div class="spinner"></div>
     <p>Loading...</p>
-  </div>
-
-  <!-- Create/Edit Form -->
-  <div *ngIf="showForm" class="form-overlay">
-    <div class="form-card">
-      <div class="form-header">
-        <h2>{{ editingFacility ? 'Edit Facility' : 'Add New Facility' }}</h2>
-        <button class="close-btn" (click)="cancelForm()">×</button>
-      </div>
-      
-      <form (ngSubmit)="saveFacility()" class="facility-form">
-        <div class="form-group">
-          <label for="facilityName">Facility Name *</label>
-          <input 
-            type="text" 
-            id="facilityName"
-            [(ngModel)]="formData.name" 
-            name="name"
-            required
-            placeholder="Enter facility name"
-          >
-        </div>
-
-        <div class="form-group">
-          <label for="facilityType">Facility Type *</label>
-          <select 
-            id="facilityType"
-            [(ngModel)]="formData.type" 
-            name="type"
-            required
-          >
-            <option value="room">Study Room</option>
-            <option value="lab">Computer Lab</option>
-            <option value="library">Library Space</option>
-            <option value="conference">Conference Room</option>
-            <option value="other">Other</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="facilityCapacity">Capacity *</label>
-          <input 
-            type="number" 
-            id="facilityCapacity"
-            [(ngModel)]="formData.capacity" 
-            name="capacity"
-            required
-            min="1"
-            placeholder="Enter maximum capacity"
-          >
-        </div>
-        
-        <div class="form-group">
-          <label for="facilityLocation">Location *</label>
-          <input 
-            type="text" 
-            id="facilityLocation"
-            [(ngModel)]="formData.location" 
-            name="location"
-            required
-            placeholder="Enter facility location (e.g., Building A, Floor 2, Room 201)"
-          >
-        </div>
-        
-        <div class="form-actions">
-          <button type="button" class="btn-secondary" (click)="cancelForm()">
-            Cancel
-          </button>
-          <button type="submit" class="btn-primary" [disabled]="isLoading">
-            {{ editingFacility ? 'Update' : 'Create' }} Facility
-          </button>
-        </div>
-      </form>
-    </div>
   </div>
 
   <!-- Facility Details Modal -->
@@ -187,13 +105,6 @@
         >
           Book This Facility
         </button>
-        <button 
-          *ngIf="isAdmin()" 
-          class="btn-secondary" 
-          (click)="showEditForm(selectedFacility); closeDetailsModal()"
-        >
-          Edit Facility
-        </button>
         <button class="btn-link" (click)="closeDetailsModal()">
           Close
         </button>
@@ -202,32 +113,17 @@
   </div>
 
   <!-- Facilities List -->
-  <div *ngIf="!isLoading && !showForm" class="facilities-grid">
+  <div *ngIf="!isLoading" class="facilities-grid">
     <div *ngIf="filteredFacilities.length === 0 && !isLoading" class="no-facilities">
       <div class="no-facilities-icon">🏢</div>
       <h3>No facilities found</h3>
       <p *ngIf="searchTerm || filterByType || showOnlyAvailable">No facilities match your search criteria.</p>
       <p *ngIf="!searchTerm && !filterByType && !showOnlyAvailable">No facilities have been added yet.</p>
-      <button 
-        *ngIf="!searchTerm && !filterByType && !showOnlyAvailable && isAdmin()" 
-        class="btn-primary" 
-        (click)="showCreateForm()"
-      >
-        Add First Facility
-      </button>
     </div>
 
   <div *ngFor="let facility of pagedFacilities" class="facility-card">
       <div class="facility-header">
         <h3>{{ facility.name }}</h3>
-        <div class="facility-actions" *ngIf="isAdmin()">
-          <button class="action-btn edit-btn" (click)="showEditForm(facility)" title="Edit facility">
-            ✏️
-          </button>
-          <button class="action-btn delete-btn" (click)="deleteFacility(facility)" title="Delete facility">
-            🗑️
-          </button>
-        </div>
       </div>
       
       <div class="facility-content">

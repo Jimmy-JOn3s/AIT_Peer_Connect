@@ -133,4 +133,18 @@ export class DiscussionService {
       headers: this.getHeaders()
     });
   }
+
+  // Delete a discussion (admin only)
+  deleteDiscussion(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${id}/`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  // Delete a comment (admin only)
+  deleteComment(discussionId: number, commentId: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${discussionId}/comments/${commentId}/`, {
+      headers: this.getHeaders()
+    });
+  }
 }

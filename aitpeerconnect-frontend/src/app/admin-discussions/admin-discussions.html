@@ -1,0 +1,174 @@
+<div class="discussions-container">
+  <!-- List View -->
+  <div *ngIf="viewMode === 'list'">
+    <!-- Header -->
+    <div class="discussions-header">
+      <h1>Discussion Management</h1>
+      <button 
+        class="btn-primary" 
+        (click)="loadDiscussions()" 
+        [disabled]="isLoading"
+      >
+        🔄 Refresh
+      </button>
+    </div>
+
+    <!-- Admin Info Banner -->
+    <div class="admin-info-banner">
+      <span class="info-icon">ℹ️</span>
+      <span>As an administrator, you can view and manage all discussions across all groups, including pending comments.</span>
+    </div>
+
+    <!-- Filter Controls -->
+    <div class="filter-controls">
+      <div class="filter-group">
+        <label for="groupFilter">Filter by Group:</label>
+        <select 
+          id="groupFilter" 
+          [(ngModel)]="filterGroupId" 
+          (ngModelChange)="onFilterChange()"
+          class="group-filter-select"
+        >
+          <option [value]="0">All Groups</option>
+          <option *ngFor="let group of groups" [value]="group.group_id">
+            {{ group.name }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Active Filter Badge -->
+    <div class="filter-section" *ngIf="selectedGroup">
+      <div class="filter-badge">
+        <span>Viewing discussions for: <strong>{{ selectedGroup.name }}</strong></span>
+        <button class="btn-clear-filter" (click)="clearFilter()">
+          Clear Filter
+        </button>
+      </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div *ngIf="successMessage" class="message success-msg">
+      {{ successMessage }}
+      <button class="close-btn" (click)="dismissMessage()">×</button>
+    </div>
+    
+    <div *ngIf="error" class="message error-msg">
+      {{ error }}
+      <button class="close-btn" (click)="dismissMessage()">×</button>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div *ngIf="isLoading" class="loading">
+      <div class="spinner"></div>
+      <p>Loading...</p>
+    </div>
+
+    <!-- Discussions List -->
+    <div class="discussions-list" *ngIf="!isLoading">
+      <div 
+        *ngFor="let discussion of discussions" 
+        class="discussion-card"
+        (click)="viewDiscussion(discussion)"
+      >
+        <div class="discussion-header">
+          <h3>{{ discussion.title }}</h3>
+          <div class="discussion-actions">
+            <button 
+              class="btn-delete-small" 
+              (click)="deleteDiscussion(discussion, $event)"
+              title="Delete discussion"
+            >
+              🗑️
+            </button>
+          </div>
+        </div>
+        <div class="discussion-group-badge">
+          <span class="discussion-group">{{ getGroupName(discussion.group) }}</span>
+        </div>
+        <p class="discussion-body">{{ discussion.body.substring(0, 200) }}{{ discussion.body.length > 200 ? '...' : '' }}</p>
+        <div class="discussion-meta">
+          <span class="author">By {{ discussion.author_username }}</span>
+          <span class="date">{{ formatDate(discussion.created_at || '') }}</span>
+          <span class="comments-count">{{ discussion.comment_count || 0 }} comments</span>
+          <span class="rating" *ngIf="discussion.average_rating">
+            ⭐ {{ discussion.average_rating.toFixed(1) }}
+          </span>
+        </div>
+      </div>
+
+      <div *ngIf="discussions.length === 0" class="no-data">
+        <p>No discussions found.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail View -->
+  <div *ngIf="viewMode === 'detail' && selectedDiscussion" class="discussion-detail">
+    <button class="btn-back" (click)="backToList()">← Back to Discussions</button>
+    
+    <div class="detail-header">
+      <div class="detail-title-row">
+        <h1>{{ selectedDiscussion.title }}</h1>
+        <button 
+          class="btn-delete" 
+          (click)="deleteDiscussion(selectedDiscussion)"
+          title="Delete discussion"
+        >
+          🗑️ Delete Discussion
+        </button>
+      </div>
+      <div class="detail-meta">
+        <span class="group-badge">{{ getGroupName(selectedDiscussion.group) }}</span>
+        <span class="author">By {{ selectedDiscussion.author_username }}</span>
+        <span class="date">{{ formatDate(selectedDiscussion.created_at || '') }}</span>
+      </div>
+      <div class="rating-display" *ngIf="selectedDiscussion.average_rating">
+        <span class="rating-label">Average Rating:</span>
+        <span class="rating-value">⭐ {{ selectedDiscussion.average_rating.toFixed(1) }}</span>
+      </div>
+    </div>
+
+    <div class="detail-body">
+      <p>{{ selectedDiscussion.body }}</p>
+    </div>
+
+    <!-- Comments Section -->
+    <div class="comments-section">
+      <h2>Comments ({{ comments.length }})</h2>
+
+      <!-- Comments List -->
+      <div class="comments-list">
+        <div *ngFor="let comment of comments" class="comment-card">
+          <div class="comment-header">
+            <span class="comment-author">{{ comment.author_username }}</span>
+            <span class="comment-date">{{ formatDate(comment.created_at || '') }}</span>
+            <span class="comment-status" *ngIf="!comment.is_approved">Pending Approval</span>
+            <div class="comment-actions">
+              <button 
+                *ngIf="!comment.is_approved"
+                class="btn-approve"
+                (click)="approveComment(comment)"
+                title="Approve comment"
+              >
+                ✓ Approve
+              </button>
+              <button 
+                class="btn-delete-comment"
+                (click)="deleteComment(comment)"
+                title="Delete comment"
+              >
+                🗑️
+              </button>
+            </div>
+          </div>
+          <p class="comment-body">{{ comment.body }}</p>
+        </div>
+
+        <div *ngIf="comments.length === 0" class="no-comments">
+          <p>No comments yet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
