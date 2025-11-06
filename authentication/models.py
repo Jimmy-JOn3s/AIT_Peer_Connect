@@ -31,3 +31,9 @@ class User(AbstractUser):
     )
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username']
+
+    def save(self, *args, **kwargs):
+        # Automatically set role to 'admin' for staff or superuser
+        if self.is_staff or self.is_superuser:
+            self.role = 'admin'
+        super().save(*args, **kwargs)
