@@ -77,11 +77,6 @@ export const routes: Routes = [
     canActivate: [adminGuard]
   },
   {
-    path: 'admin/feedback',
-    loadComponent: () => import('./admin-feedback/admin-feedback').then(m => m.AdminFeedbackComponent),
-    canActivate: [adminGuard]
-  },
-  {
     path: 'admin/bookings',
     loadComponent: () => import('./admin-bookings/admin-bookings').then(m => m.AdminBookingsComponent),
     canActivate: [adminGuard] // show admin bookings only if admin
