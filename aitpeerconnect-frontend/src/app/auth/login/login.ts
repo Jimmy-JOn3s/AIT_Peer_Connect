@@ -26,6 +26,7 @@ export class Login {
   academic_interests = '';
 
   error = '';
+  fieldErrors: { [key: string]: string } = {};
 
   private auth = inject(Auth);
   private router = inject(Router);
@@ -42,13 +43,92 @@ export class Login {
 
   toggleSignup() {
     this.error = '';
+    this.fieldErrors = {};
     this.signup = !this.signup;
+  }
+
+  validatePassword(password: string): string | null {
+    if (password.length < 8) {
+      return 'Password must be at least 8 characters long';
+    }
+    if (!/[A-Z]/.test(password)) {
+      return 'Password must contain at least one uppercase letter';
+    }
+    if (!/[a-z]/.test(password)) {
+      return 'Password must contain at least one lowercase letter';
+    }
+    if (!/[0-9]/.test(password)) {
+      return 'Password must contain at least one number';
+    }
+    return null;
+  }
+
+  validateSignupFields(): boolean {
+    this.fieldErrors = {};
+    let isValid = true;
+
+    if (!this.email.trim()) {
+      this.fieldErrors['email'] = 'Email is required';
+      isValid = false;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email)) {
+      this.fieldErrors['email'] = 'Please enter a valid email address';
+      isValid = false;
+    }
+
+    if (!this.password.trim()) {
+      this.fieldErrors['password'] = 'Password is required';
+      isValid = false;
+    } else {
+      const passwordError = this.validatePassword(this.password);
+      if (passwordError) {
+        this.fieldErrors['password'] = passwordError;
+        isValid = false;
+      }
+    }
+
+    if (!this.firstName.trim()) {
+      this.fieldErrors['firstName'] = 'First name is required';
+      isValid = false;
+    }
+
+    if (!this.lastName.trim()) {
+      this.fieldErrors['lastName'] = 'Last name is required';
+      isValid = false;
+    }
+
+    if (!this.program_department.trim()) {
+      this.fieldErrors['program_department'] = 'Program/Department is required';
+      isValid = false;
+    }
+
+    return isValid;
+  }
+
+  validateLoginFields(): boolean {
+    this.fieldErrors = {};
+    let isValid = true;
+
+    if (!this.email.trim()) {
+      this.fieldErrors['email'] = 'Email is required';
+      isValid = false;
+    }
+
+    if (!this.password.trim()) {
+      this.fieldErrors['password'] = 'Password is required';
+      isValid = false;
+    }
+
+    return isValid;
   }
 
   submit() {
     this.error = '';
+    this.fieldErrors = {};
 
     if (this.signup) {
+      if (!this.validateSignupFields()) {
+        return;
+      }
       const payload = {
         username: this.username || this.email,
         email: this.email,
@@ -79,6 +159,10 @@ export class Login {
     }
 
     // Login flow
+    if (!this.validateLoginFields()) {
+      return;
+    }
+
     this.auth.login(this.email, this.password).subscribe({
       next: () => {
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/';
