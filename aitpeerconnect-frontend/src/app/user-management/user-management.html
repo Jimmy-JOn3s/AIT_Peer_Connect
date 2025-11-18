@@ -1,0 +1,165 @@
+<app-navbar></app-navbar>
+
+<div class="user-management-page">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Problem Set 4 • User Management</p>
+      <h1>User Management & Sustainability Blueprint</h1>
+      <p class="lead">
+        This static briefing translates the professor's requirements into a concrete plan for AIT Peer Connect.
+        It captures informal requirements, user profiles, sustainability elements, and the operational guardrails
+        we need before building additional flows.
+      </p>
+    </div>
+    <div class="hero-card">
+      <h3>Goal</h3>
+      <p>Deliver a documented plan that can be screenshotted for submission while guiding our future Angular development.</p>
+      <ul>
+        <li>Route: <code>/user-management</code></li>
+        <li>Scope: requirements, personas, alternatives, IP & backups</li>
+        <li>Status: Ready for review</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="plan-section">
+    <h2>Project Plan Highlights</h2>
+    <div class="card-grid">
+      <article class="info-card" *ngFor="let highlight of planHighlights">
+        <h3>{{ highlight.title }}</h3>
+        <p>{{ highlight.body }}</p>
+      </article>
+    </div>
+
+    <div class="dual-grid">
+      <article class="info-card">
+        <h3>Community Outcomes</h3>
+        <p>After a visit, we want students to say that AIT Peer Connect helped them discover real peers quickly,
+          answered their immediate questions, and made scheduling facilities frictionless.</p>
+        <ul>
+          <li>Clear signal-to-noise ratio powered by mentor curation.</li>
+          <li>Searchable archives with tagging per subject.</li>
+          <li>Progressive disclosure so casual visitors do not feel overwhelmed.</li>
+        </ul>
+      </article>
+      <article class="info-card">
+        <h3>Distinct User Classes</h3>
+        <ul>
+          <li *ngFor="let user of userClasses">
+            <strong>{{ user.name }}:</strong> {{ user.description }}
+          </li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="personas">
+    <h2>User Profiles</h2>
+    <p class="section-intro">Personas ground the team in specific needs and simulate the richer user profiles that will later be rendered dynamically.</p>
+    <div class="persona-grid">
+      <article class="persona-card" *ngFor="let persona of personas">
+        <h3>{{ persona.name }}</h3>
+        <p class="role">{{ persona.role }}</p>
+        <div class="persona-detail">
+          <h4>Context</h4>
+          <ul>
+            <li *ngFor="let detail of persona.details">{{ detail }}</li>
+          </ul>
+        </div>
+        <div class="persona-detail">
+          <h4>Goals</h4>
+          <ul>
+            <li *ngFor="let goal of persona.goals">{{ goal }}</li>
+          </ul>
+        </div>
+        <div class="persona-detail">
+          <h4>Questions on Arrival</h4>
+          <ul>
+            <li *ngFor="let question of persona.questions">{{ question }}</li>
+          </ul>
+        </div>
+        <p class="tech">Home setup: {{ persona.tech }}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="scenarios">
+    <h2>Usage Scenarios</h2>
+    <div class="scenario-grid">
+      <article class="scenario-card" *ngFor="let scenario of usageScenarios">
+        <h3>{{ scenario.user }} Journey</h3>
+        <ol>
+          <li *ngFor="let step of scenario.steps">{{ step }}</li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <section class="alternatives">
+    <h2>Alternatives & Justification</h2>
+    <div class="dual-grid">
+      <article class="info-card">
+        <h3>{{ alternatives.offline.title }}</h3>
+        <ul>
+          <li *ngFor="let item of alternatives.offline.items">{{ item }}</li>
+        </ul>
+        <p class="summary">{{ alternatives.offline.summary }}</p>
+      </article>
+      <article class="info-card">
+        <h3>{{ alternatives.online.title }}</h3>
+        <ul>
+          <li *ngFor="let item of alternatives.online.items">{{ item }}</li>
+        </ul>
+        <p class="summary">{{ alternatives.online.summary }}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sustainability">
+    <h2>Six Elements of Sustainability</h2>
+    <div class="checklist">
+      <article class="checklist-item" *ngFor="let item of sustainabilityChecklist">
+        <h3>{{ item.label }}</h3>
+        <p>{{ item.detail }}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="governance">
+    <h2>Magnet Content, Backups & IP Rights</h2>
+    <div class="dual-grid">
+      <article class="info-card">
+        <h3>Magnet Content Sources</h3>
+        <ul>
+          <li *ngFor="let line of governance.magnetSources">{{ line }}</li>
+        </ul>
+      </article>
+      <article class="info-card">
+        <h3>Intellectual Property & Honesty Policy</h3>
+        <ul>
+          <li *ngFor="let line of governance.ipRights">{{ line }}</li>
+        </ul>
+        <p class="policy-note">All borrowed assets must include attribution; suspected bozos trigger moderator review before removal.</p>
+      </article>
+    </div>
+    <article class="info-card backup">
+      <h3>Backup & Recovery Plan</h3>
+      <p>{{ governance.backups }}</p>
+      <ul>
+        <li>Daily diff snapshots for developer sandboxes.</li>
+        <li>Weekly verification restore into staging.</li>
+        <li>Access limited to administrators with hardware keys.</li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="callout">
+
+    <h2>Next Engineering Actions</h2>
+    <p>
+      With the requirements consolidated here, the next sprint can focus on implementing real profile data, enabling
+      delegated moderation workflows, and scripting the automated Postgres backup described above.
+    </p>
+    <p class="note">Document last updated {{ today | date:'mediumDate' }}.</p>
+  </section>
+</div>

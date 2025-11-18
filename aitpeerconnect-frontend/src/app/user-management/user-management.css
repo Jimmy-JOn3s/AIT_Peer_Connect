@@ -1,0 +1,222 @@
+:host {
+  display: block;
+}
+
+.user-management-page {
+  padding: 2rem clamp(1rem, 4vw, 4rem) 4rem;
+  background: #f7f9fc;
+  min-height: 100vh;
+  color: #0f172a;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 3rem;
+  background: #fff;
+  padding: 2.5rem;
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+}
+
+.hero .eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+  color: #6366f1;
+  margin-bottom: 0.75rem;
+}
+
+.hero h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.hero .lead {
+  margin: 0;
+  color: #475569;
+  max-width: 45ch;
+}
+
+.hero-card {
+  background: linear-gradient(135deg, #312e81, #4338ca);
+  color: #fff;
+  padding: 1.75rem;
+  border-radius: 1.25rem;
+  flex: 1 1 300px;
+}
+
+.hero-card h3 {
+  margin-top: 0;
+}
+
+.hero-card ul {
+  padding-left: 1.1rem;
+  margin: 1rem 0 0;
+}
+
+.plan-section,
+.personas,
+.scenarios,
+.alternatives,
+.sustainability,
+.governance,
+.callout {
+  margin-bottom: 3rem;
+}
+
+.plan-section h2,
+.personas h2,
+.scenarios h2,
+.alternatives h2,
+.sustainability h2,
+.governance h2,
+.callout h2 {
+  margin-bottom: 1rem;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.dual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.info-card {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 20px 30px rgba(15, 23, 42, 0.08);
+}
+
+.info-card ul {
+  padding-left: 1.1rem;
+}
+
+.section-intro {
+  color: #475569;
+  max-width: 60ch;
+}
+
+.persona-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.persona-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.persona-card .role {
+  color: #6366f1;
+  font-weight: 600;
+  margin: 0;
+}
+
+.persona-detail h4 {
+  margin: 0 0 0.5rem;
+}
+
+.persona-detail ul {
+  padding-left: 1.1rem;
+  margin: 0;
+}
+
+.persona-card .tech {
+  font-style: italic;
+  margin: 0;
+  color: #475569;
+}
+
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.scenario-card {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  border: 1px solid #cbd5f5;
+}
+
+.scenario-card ol {
+  padding-left: 1.1rem;
+  color: #334155;
+}
+
+.checklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.checklist-item {
+  background: #eef2ff;
+  border-radius: 1rem;
+  padding: 1.25rem;
+}
+
+.checklist-item h3 {
+  margin-top: 0;
+  font-size: 1rem;
+  color: #3730a3;
+}
+
+.governance .backup {
+  margin-top: 1.5rem;
+}
+
+.summary {
+  margin-top: 1rem;
+  color: #475569;
+}
+
+.policy-note {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: #0f172a;
+  font-weight: 500;
+}
+
+.callout {
+  background: #1e1b4b;
+  color: #e0e7ff;
+  padding: 2rem;
+  border-radius: 1.5rem;
+  text-align: center;
+}
+
+.callout .note {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  color: #c7d2fe;
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding: 1.75rem;
+  }
+
+  .user-management-page {
+    padding: 1.5rem 1rem 3rem;
+  }
+}
+

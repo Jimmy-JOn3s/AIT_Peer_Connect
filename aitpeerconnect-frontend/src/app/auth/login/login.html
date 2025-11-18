@@ -15,7 +15,9 @@
           [(ngModel)]="email"
           required
           placeholder="you@ait.asia"
+          [class.error-input]="fieldErrors['email']"
         />
+        <div *ngIf="fieldErrors['email']" class="field-error">{{ fieldErrors['email'] }}</div>
       </div>
 
       <!-- Password -->
@@ -28,19 +30,38 @@
           [(ngModel)]="password"
           required
           placeholder="Enter password"
+          [class.error-input]="fieldErrors['password']"
         />
+        <div *ngIf="fieldErrors['password']" class="field-error">{{ fieldErrors['password'] }}</div>
+        <div *ngIf="signup && !fieldErrors['password']" class="password-hint">
+          Must be 8+ characters with uppercase, lowercase, and number
+        </div>
       </div>
 
       <!-- Signup fields -->
       <div *ngIf="signup">
         <div class="form-group">
           <label for="firstName">First name</label>
-          <input id="firstName" name="firstName" type="text" [(ngModel)]="firstName" />
+          <input 
+            id="firstName" 
+            name="firstName" 
+            type="text" 
+            [(ngModel)]="firstName" 
+            [class.error-input]="fieldErrors['firstName']"
+          />
+          <div *ngIf="fieldErrors['firstName']" class="field-error">{{ fieldErrors['firstName'] }}</div>
         </div>
 
         <div class="form-group">
           <label for="lastName">Last name</label>
-          <input id="lastName" name="lastName" type="text" [(ngModel)]="lastName" />
+          <input 
+            id="lastName" 
+            name="lastName" 
+            type="text" 
+            [(ngModel)]="lastName" 
+            [class.error-input]="fieldErrors['lastName']"
+          />
+          <div *ngIf="fieldErrors['lastName']" class="field-error">{{ fieldErrors['lastName'] }}</div>
         </div>
 
         <div class="form-group">
@@ -50,11 +71,13 @@
             name="program_department"
             type="text"
             [(ngModel)]="program_department"
+            [class.error-input]="fieldErrors['program_department']"
           />
+          <div *ngIf="fieldErrors['program_department']" class="field-error">{{ fieldErrors['program_department'] }}</div>
         </div>
 
         <div class="form-group">
-          <label for="academic_interests">Academic Interests</label>
+          <label for="academic_interests">Academic Interests (optional)</label>
           <input
             id="academic_interests"
             name="academic_interests"
@@ -66,7 +89,7 @@
 
       <!-- Error message -->
 	<div *ngIf="error" class="error-msg">
-	  {{ signup ? 'Please enter valid input for Signup fields' : 'Failed to authenticate. Please try again.' }}
+	  {{ error }}
 	</div>
 
       <!-- Buttons -->
