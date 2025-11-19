@@ -3,12 +3,18 @@ import { CommonModule } from '@angular/common';
 import { NavbarComponent } from '../navbar/navbar';
 
 interface Persona {
+  picture: string;
   name: string;
+  age: number;
   role: string;
-  details: string[];
-  goals: string[];
+  occupation: string;
+  housing: string;
+  income: string;
+  shortTermGoals: string[];
+  longTermGoals: string[];
   questions: string[];
   tech: string;
+  personalNotes: string;
 }
 
 @Component({
@@ -22,85 +28,150 @@ export class UserManagementComponent {
   readonly today = new Date();
   readonly planHighlights = [
     {
-      title: 'Community Focus',
-      body: 'AIT Peer Connect helps AIT students discover peer mentors, reserve collaborative spaces, and document shared learning workflows so that study groups can self-organize without needing multiple disjointed tools.'
+      title: 'Main Purpose',
+      body: 'AIT Peer Connect builds a strong, sustainable academic community driven by collaboration. The system ensures departmental and library resources are properly utilized and that students can easily access support, mentoring, and peer-led learning opportunities.'
     },
     {
-      title: 'Desired Takeaways',
-      body: 'Visitors should leave feeling that the platform is trustworthy, easy to navigate on any device, and offers immediate value through curated study groups and ready-to-book facilities.'
+      title: 'Value Proposition',
+      body: 'Users gain access to opportunities for peer learning, structured mentoring, and cross-department collaboration. Whether to join study groups, get tutoring, collaborate across faculties, or organize academic meet-ups, AIT Peer Connect offers a unified platform for seamless communication and facility management.'
     },
     {
-      title: 'Smartphone Expectations',
-      body: 'Mobile users can browse magnet content, follow usage scenarios, join or create groups, and confirm bookings with the same clarity as on desktop thanks to responsive layouts.'
+      title: 'Design Philosophy',
+      body: 'The platform should feel Simple, Fast, Supportive, Clear and intuitive. Users should be able to achieve their goals with as few steps as possible and never feel lost while navigating the system.'
     }
   ];
 
   readonly userClasses = [
     {
-      name: 'Learners',
-      description: 'Undergraduate and graduate students searching for study groups, mentors, or quick facility bookings.'
+      name: 'Students (Normal Users)',
+      description: 'Browse or join study groups based on interests or academic needs.'
     },
     {
-      name: 'Mentors & Facilitators',
-      description: 'Students or staff who moderate discussions, publish magnet content, and keep collaboration flowing.'
+      name: 'Group Mentors',
+      description: 'Conduct discussions, answer questions, and arrange facility bookings for study sessions.'
     },
     {
-      name: 'Administrators',
-      description: 'Program coordinators who ensure policies are respected, manage backups, and remove bozos when needed.'
+      name: 'Group Admins',
+      description: 'Create groups, promote members to mentors, and manage discussions and bookings.'
+    },
+    {
+      name: 'System Administrators (TAs / Department Admins)',
+      description: 'Manage system-wide resources, create facilities, oversee bookings, and maintain audit logs.'
     }
   ];
 
   readonly personas: Persona[] = [
     {
-      name: 'Maya Singh',
-      role: 'Graduate Student, Data Science (Age 24)',
-      details: ['On-campus shared apartment', 'Scholarship stipend ~฿25,000/mo'],
-      goals: ['Find machine learning partners before thesis defenses', 'Reserve lab space with reliable GPU machines'],
-      questions: ['Which groups are active this week?', 'Can I trust the mentors listed in each cluster?'],
-      tech: 'MacBook Air M2, fiber internet (300 Mbps)' 
+      picture: 'https://media.istockphoto.com/id/871752462/th/%E0%B9%80%E0%B8%A7%E0%B8%84%E0%B9%80%E0%B8%95%E0%B8%AD%E0%B8%A3%E0%B9%8C/%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B9%81%E0%B8%97%E0%B8%99%E0%B8%AA%E0%B8%B5%E0%B9%80%E0%B8%97%E0%B8%B2%E0%B9%80%E0%B8%A3%E0%B8%B4%E0%B9%88%E0%B8%A1%E0%B8%95%E0%B9%89%E0%B8%99.jpg?s=612x612&w=0&k=20&c=tyMJr3k9fplFiEXnDbEi31ss7gZtRc7Sf0Q-KCQngOc=',
+      name: 'Alex',
+      age: 21,
+      role: 'Student (Normal User)',
+      occupation: 'MSc student',
+      housing: 'Dorm resident',
+      income: 'Limited student budget',
+      shortTermGoals: [
+        'Join study groups',
+        'Find peers for assignments'
+      ],
+      longTermGoals: [
+        'Build academic competence and strong study routine'
+      ],
+      questions: [
+        'Which study groups should I join?',
+        'Is there a room available for group study today?'
+      ],
+      tech: 'Budget laptop, Android phone, dorm Wi-Fi',
+      personalNotes: 'Curious and enthusiastic but often overwhelmed during peak academic weeks.'
     },
     {
-      name: 'Phyo Min',
-      role: 'Undergraduate Mentor, Software Engineering (Age 21)',
-      details: ['Dormitory single room', 'Part-time income from tutoring'],
-      goals: ['Advertise mentorship slots', 'Host weekend debugging clinics'],
-      questions: ['How do I filter mentee requests?', 'What moderation tools do I get while leading chats?'],
-      tech: 'Custom Windows desktop, campus Wi-Fi (dual band)'
+      picture: 'https://media.istockphoto.com/id/2060009001/th/%E0%B9%80%E0%B8%A7%E0%B8%84%E0%B9%80%E0%B8%95%E0%B8%AD%E0%B8%A3%E0%B9%8C/%E0%B8%AD%E0%B8%A7%E0%B8%95%E0%B8%B2%E0%B8%A3-%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%84%E0%B8%9F%E0%B8%A5%E0%B9%8C%E0%B8%9C%E0%B8%B9%E0%B9%89%E0%B9%83%E0%B8%8A%E0%B9%89-%E0%B9%84%E0%B8%AD%E0%B8%84%E0%B8%AD%E0%B8%99%E0%B8%9A%E0%B8%B8%E0%B8%84%E0%B8%84%E0%B8%A5-%E0%B8%A3%E0%B8%B9%E0%B8%9B%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%84%E0%B8%9F%E0%B8%A5%E0%B9%8C%E0%B8%AA%E0%B9%8D%E0%B8%B2%E0%B8%AB%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%84%E0%B8%9F%E0%B8%A5%E0%B9%8C%E0%B9%82%E0%B8%8B%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%A5%E0%B8%A1%E0%B8%B5%E0%B9%80%E0%B8%94%E0%B8%B5%E0%B8%A2-%E0%B9%84%E0%B8%AD%E0%B8%84%E0%B8%AD%E0%B8%99-%E0%B8%AA%E0%B8%81%E0%B8%A3%E0%B8%B5%E0%B8%99%E0%B9%80%E0%B8%8B%E0%B8%9F%E0%B9%80%E0%B8%A7%E0%B8%AD%E0%B8%A3.jpg?s=2048x2048&w=is&k=20&c=6ss4WY74jIumww31eS3UARE-tfwSqHKExGTvJNHLesM=',
+      name: 'Priya',
+      age: 24,
+      role: 'Group Mentor',
+      occupation: '2nd-year student, strong academic background',
+      housing: 'On-campus apartment',
+      income: 'Modest monthly stipend',
+      shortTermGoals: [
+        'Support juniors and help them understand complex topics'
+      ],
+      longTermGoals: [
+        'Build leadership skills and contribute to the AIT community'
+      ],
+      questions: [
+        'How can I organize discussions more efficiently?',
+        'How can I book a study room for the weekend?'
+      ],
+      tech: 'Mid-range laptop, iPhone, stable Wi-Fi',
+      personalNotes: 'Patient, responsible, and enjoys teaching.'
     },
     {
-      name: 'Dr. Rana Devi',
-      role: 'Faculty Coordinator & Admin (Age 38)',
-      details: ['Faculty housing with family', 'Department budget oversight'],
-      goals: ['Ensure equitable access to facilities', 'Guarantee weekly database backups for compliance'],
-      questions: ['What analytics show adoption by program?', 'How do I remove disruptive users quickly?'],
-      tech: 'ThinkPad X1 Carbon, wired office connection with VPN'
+      picture: 'https://media.istockphoto.com/id/1934800957/th/%E0%B9%80%E0%B8%A7%E0%B8%84%E0%B9%80%E0%B8%95%E0%B8%AD%E0%B8%A3%E0%B9%8C/%E0%B8%AD%E0%B8%A7%E0%B8%95%E0%B8%B2%E0%B8%A3%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A7%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%9B%E0%B8%A5%E0%B9%88%E0%B8%B2%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%A1%E0%B8%99%E0%B8%B8%E0%B8%A9%E0%B8%A2%E0%B9%8C-%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B8%A2%E0%B8%B6%E0%B8%94%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B9%80%E0%B8%A7%E0%B8%81%E0%B9%80%E0%B8%95%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%AA%E0%B9%8D%E0%B8%B2%E0%B8%AB%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B8%AD%E0%B8%82%E0%B9%88%E0%B8%B2%E0%B8%A2%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%84%E0%B8%A1.jpg?s=2048x2048&w=is&k=20&c=RUJvhCH4tTsA7N_SSO9f5GXI2QUjqWY6AwbB0FkgYVM=',
+      name: 'Dr. Kim',
+      age: 34,
+      role: 'System Administrator (TA / Dept Admin)',
+      occupation: 'Department Teaching Assistant',
+      housing: 'Off-campus',
+      income: 'Standard TA salary',
+      shortTermGoals: [
+        'Maintain facility records',
+        'Ensure fair room bookings'
+      ],
+      longTermGoals: [
+        'Improve departmental management efficiency'
+      ],
+      questions: [
+        'Are any facilities overbooked?',
+        'Are mentors using the system correctly?'
+      ],
+      tech: 'High-performance laptop, tablet, office Wi-Fi',
+      personalNotes: 'Efficient, detail-oriented, ensures the system runs smoothly.'
     }
   ];
 
   readonly usageScenarios = [
     {
-      user: 'Learner',
+      user: 'Student',
+      problem: 'Needs a study group or collaborative partner.',
       steps: [
-        'Skims magnet content that highlights trending analytics workshops.',
-        'Joins a group, checks delegated mentor credentials, and books a free evening slot from a mobile phone.',
-        'Receives smart reminders plus immediate search links for related threads.'
-      ]
+        'Logs in',
+        'Browses available groups',
+        'Joins a preferred group',
+        'Participates in discussions'
+      ],
+      outcome: 'Gains peer support, access to mentors, and structured academic collaboration.'
     },
     {
       user: 'Mentor',
+      problem: 'Needs to guide group members and arrange study sessions.',
       steps: [
-        'Publishes a reusable workflow template, tags it for search, and opens Q&A comments.',
-        'Uses bozo filter toggles to escalate disruptive replies then flags them for admin review.',
-        'Checks collaborative metrics to keep magnet content fresh.'
-      ]
+        'Views group questions',
+        'Creates a discussion thread',
+        'Schedules a group study session',
+        'Books a facility'
+      ],
+      outcome: 'Efficient mentoring workflow, clear communication, organized meetings.'
     },
     {
-      user: 'Administrator',
+      user: 'Group Admin',
+      problem: 'Needs to manage group members and maintain engagement.',
       steps: [
-        'Monitors delegated moderation queues and resolves reported users.',
-        'Triggers nightly Postgres dumps to the secure object store and validates integrity.',
-        'Reviews sustainability checklist to spot gaps in collaboration or search coverage.'
-      ]
+        'Creates the group',
+        'Promotes interested students to mentors',
+        'Monitors group activity',
+        'Oversees bookings'
+      ],
+      outcome: 'Active, well-managed group with good learning dynamics.'
+    },
+    {
+      user: 'System Admin',
+      problem: 'Needs to manage departmental resources and ensure fair access.',
+      steps: [
+        'Adds new facilities',
+        'Monitors audit logs',
+        'Handles booking conflicts',
+        'Resolves user reports'
+      ],
+      outcome: 'Smooth operation of the entire system and proper facility utilization.'
     }
   ];
 
@@ -117,34 +188,68 @@ export class UserManagementComponent {
     offline: {
       title: 'Offline Alternatives',
       items: [
-        'Student services bulletin boards for study group flyers',
-        'Department spreadsheets for facility reservations',
-        'Phone trees or messaging apps managed manually by coordinators'
+        'Major reliance on personal contacts',
+        'Word-of-mouth updates',
+        'Bulletin board flyers',
+        'Classroom discussions',
+        'In-person requests at the department office'
       ],
-      summary: 'While low-cost, these approaches are fragmented, lack analytics, and provide no automated backup or moderation trail.'
+      strengths: [
+        'Simple',
+        'Direct interpersonal communication',
+        'No technological barrier'
+      ],
+      limitations: [
+        'No real-time room availability tracking',
+        'Users must physically check availability',
+        'Information is scattered and unorganized',
+        'Cannot scale for multiple groups',
+        'Library booking system exists but is confusing to navigate'
+      ],
+      summary: 'AIT Peer Connect provides a centralized, intuitive, and accessible platform for all group collaboration and facility bookings. It modernizes the workflow, reduces confusion, and ensures that resources are used efficiently.'
     },
     online: {
       title: 'Online Alternatives',
-      items: [
-        'Generic Facebook/Discord groups with ad-driven feeds',
-        'Commercial coworking schedulers without academic context',
-        'Learning platforms that lack physical facility booking'
+      platforms: ['Facebook', 'Line groups', 'WhatsApp groups', 'Discord', 'Microsoft Teams'],
+      strengths: [
+        'Familiar interfaces',
+        'Real-time chat',
+        'Quick onboarding'
       ],
-      summary: 'Existing communities rarely check all six sustainability elements and seldom integrate AIT-specific authentication or privacy terms.'
+      weaknesses: [
+        'Poor organization',
+        'No integration with AIT resources',
+        'No facility booking',
+        'No mentor/admin workflow',
+        'Information quickly becomes buried'
+      ],
+      summary: 'Existing tools lack structured mentoring, group management, facility integration, and fine-grained privileges (mentor, system admin, audit logs).'
     }
   };
 
   readonly governance = {
     magnetSources: [
-      'Weekly mentor features summarizing lab breakthroughs',
-      'Auto-imported booking analytics that highlight demand trends',
-      'Student-led recap blogs syndicated from key programs'
+      'CS department study groups',
+      'Important departmental resources (e.g., Puffer server links)',
+      'Library study room availability (manually synced)',
+      'Course discussions and initial FAQ topics'
     ],
-    ipRights: [
-      'Developers retain copyright over the platform code under the team license.',
-      'Student authors license educational artifacts to the community with attribution-required terms.',
-      'Uploaded assets include consent clauses and revocation paths following AIT guidelines.'
+    maintenance: [
+      'Department resources maintained by developers and TAs',
+      'Library data sourced through their public booking interface',
+      'Mentors and group admins keep discussions active'
     ],
-    backups: 'Nightly encrypted snapshots replicate the Postgres database to the team’s private object storage bucket with 30-day retention and quarterly restore drills.'
+    codeOwnership: 'The development team will make the project open source. Full rights will be granted to AIT for future use and modification.',
+    userContent: 'AIT owns the content generated through the system. Users grant permission to host and reuse content within the platform.',
+    licensing: 'An open-source license that allows academic and commercial use with proper attribution (e.g., MIT or Apache).',
+    contributorRights: 'Contributors (students, mentors) maintain rights to their posts. Developers retain authorship of the code but grant AIT permanent usage rights.'
+  };
+
+  readonly backupPolicy = {
+    database: 'PostgreSQL',
+    frequency: 'Daily automated backups',
+    retention: '7 days',
+    storage: 'Azure Cloud Storage',
+    description: 'All PostgreSQL database backups are performed daily through automated processes. Each backup is retained for 7 days, ensuring a full week of recovery points. Backups are securely stored in Azure Cloud Storage with encryption at rest and in transit, providing reliable disaster recovery capabilities.'
   };
 }
