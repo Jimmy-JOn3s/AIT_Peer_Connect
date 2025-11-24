@@ -14,6 +14,10 @@ class Facility(models.Model):
     ])
     capacity = models.PositiveIntegerField()
     location = models.CharField(max_length=255)
+    approval_required = models.BooleanField(
+        default=True,
+        help_text="If False, bookings are auto-approved (first-come-first-serve). If True, admin approval is required."
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

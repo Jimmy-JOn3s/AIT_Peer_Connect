@@ -35,7 +35,7 @@ export class Login {
   
   ngOnInit() {
     // Check URL to decide mode
-    this.route.url.subscribe(urlSegments => {
+    this.route.url.subscribe((urlSegments: any) => {
       const currentPath = urlSegments[0]?.path;
       this.signup = currentPath === 'signup';
     });
@@ -45,6 +45,12 @@ export class Login {
     this.error = '';
     this.fieldErrors = {};
     this.signup = !this.signup;
+    // Navigate to the appropriate URL
+    if (this.signup) {
+      this.router.navigate(['/signup']);
+    } else {
+      this.router.navigate(['/login']);
+    }
   }
 
   validatePassword(password: string): string | null {
@@ -147,11 +153,33 @@ export class Login {
               const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/';
               this.router.navigateByUrl(returnUrl);
             },
-            error: (err) => (this.error = err?.error?.detail || 'Signup succeeded but login failed'),
+            error: (err: any) => (this.error = err?.error?.detail || 'Signup succeeded but login failed'),
           });
         },
-        error: (err) => {
-          this.error = err?.error || err?.message || 'Signup failed';
+        error: (err: any) => {
+          // Handle error messages properly
+          if (err?.error) {
+            if (typeof err.error === 'string') {
+              this.error = err.error;
+            } else if (err.error.email) {
+              this.error = Array.isArray(err.error.email) ? err.error.email[0] : err.error.email;
+            } else if (err.error.detail) {
+              this.error = err.error.detail;
+            } else if (err.error.non_field_errors) {
+              this.error = Array.isArray(err.error.non_field_errors) ? err.error.non_field_errors[0] : err.error.non_field_errors;
+            } else {
+              // Try to extract first error message from error object
+              const firstKey = Object.keys(err.error)[0];
+              if (firstKey) {
+                const errorValue = err.error[firstKey];
+                this.error = Array.isArray(errorValue) ? errorValue[0] : errorValue;
+              } else {
+                this.error = 'Signup failed';
+              }
+            }
+          } else {
+            this.error = err?.message || 'Signup failed';
+          }
         },
       });
 
@@ -168,7 +196,7 @@ export class Login {
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/';
         this.router.navigateByUrl(returnUrl);
       },
-      error: (err) => (this.error = err?.error?.detail || err?.error || 'Login failed'),
+      error: (err: any) => (this.error = err?.error?.detail || err?.error || 'Login failed'),
     });
   }
 }

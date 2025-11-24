@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BookingService, Booking } from '../services/booking.service';
@@ -21,7 +21,7 @@ export interface Facility {
   templateUrl: './booking-form.html',
   styleUrl: './booking-form.css',
 })
-export class BookingFormComponent implements OnInit {
+export class BookingFormComponent implements OnInit, OnChanges {
   @Input() facility: Facility | null = null;
   @Input() isVisible: boolean = false;
   @Output() bookingCreated = new EventEmitter<Booking>();
@@ -57,6 +57,16 @@ export class BookingFormComponent implements OnInit {
   ngOnInit(): void {
     this.loadUserManagedGroups();
     this.resetBookingForm();
+  }
+
+  ngOnChanges(): void {
+    // Check if facility type is library and redirect if modal is being opened
+    if (this.isVisible && this.facility && this.facility.type === 'library') {
+      // Redirect to external library booking system
+      window.open('https://apps2.ait.ac.th/librarybooking/groupstudy', '_blank');
+      // Close the modal since we're redirecting
+      this.closeForm();
+    }
   }
 
   loadUserManagedGroups(): void {
@@ -150,6 +160,7 @@ export class BookingFormComponent implements OnInit {
     }
 
     const startDateTime = new Date(`${this.bookingFormData.start_date}T${this.bookingFormData.start_time}:00`);
+    const endDateTime = new Date(`${this.bookingFormData.end_date}T${this.bookingFormData.end_time}:00`);
     
     // Validate start time is on the hour
     if (startDateTime.getMinutes() !== 0) {
@@ -161,6 +172,20 @@ export class BookingFormComponent implements OnInit {
     const now = new Date();
     if (startDateTime < now) {
       this.error = 'Start time cannot be in the past.';
+      return false;
+    }
+
+    // Validate library hours: 8 AM to 10 PM
+    const startHour = startDateTime.getHours();
+    const endHour = endDateTime.getHours();
+    
+    if (startHour < 8 || startHour >= 20) {
+      this.error = 'Bookings must start between 8:00 AM and 8:00 PM. Facilities operate from 8:00 AM to 10:00 PM (library hours).';
+      return false;
+    }
+    
+    if (endHour > 22 || (endHour === 22 && endDateTime.getMinutes() > 0)) {
+      this.error = 'Bookings must end by 10:00 PM (library hours).';
       return false;
     }
 
@@ -191,25 +216,23 @@ export class BookingFormComponent implements OnInit {
       return;
     }
 
-    // Create datetime strings
-    const startDateTime = `${this.bookingFormData.start_date}T${this.bookingFormData.start_time}:00`;
-    const endDateTime = `${this.bookingFormData.end_date}T${this.bookingFormData.end_time}:00`;
+    // Create datetime strings in ISO format
+    const startDateTime = new Date(`${this.bookingFormData.start_date}T${this.bookingFormData.start_time}:00`);
+    const endDateTime = new Date(`${this.bookingFormData.end_date}T${this.bookingFormData.end_time}:00`);
 
     // Final validation - ensure exactly 2 hours
-    const startTime = new Date(startDateTime);
-    const endTime = new Date(endDateTime);
-    const durationHours = (endTime.getTime() - startTime.getTime()) / (1000 * 60 * 60);
+    const durationHours = (endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60);
 
     if (Math.abs(durationHours - 2) > 0.01) { // Allow small floating point differences
       this.error = 'Booking duration must be exactly 2 hours.';
       return;
     }
 
-    // Create booking object
+    // Create booking object with ISO datetime strings
     const booking: Booking = {
       facility: this.facility.facility_id!,
-      start_time: startDateTime,
-      end_time: endDateTime,
+      start_time: startDateTime.toISOString(),
+      end_time: endDateTime.toISOString(),
       status: 'pending',
       group: this.bookingFormData.selected_group_id
     };
@@ -217,25 +240,46 @@ export class BookingFormComponent implements OnInit {
     this.isLoading = true;
     this.error = '';
 
+    console.log('Submitting booking:', booking);
+
     this.bookingService.createBooking(booking).subscribe({
       next: (createdBooking) => {
         this.successMessage = `Booking created successfully for ${this.facility?.name}!`;
         this.bookingCreated.emit(createdBooking);
-        this.closeForm();
+        setTimeout(() => {
+          this.closeForm();
+        }, 2000);
         this.isLoading = false;
       },
       error: (err) => {
         this.isLoading = false;
-        if (err.error?.non_field_errors) {
-          this.error = err.error.non_field_errors[0];
-        } else if (err.error?.detail) {
-          this.error = err.error.detail;
-        } else if (err.error?.error) {
-          this.error = err.error.error;
-        } else {
-          this.error = 'Failed to create booking. Please try again.';
-        }
         console.error('Error creating booking:', err);
+        
+        // Handle different error formats
+        if (err.error) {
+          if (typeof err.error === 'string') {
+            this.error = err.error;
+          } else if (err.error.non_field_errors) {
+            this.error = Array.isArray(err.error.non_field_errors) 
+              ? err.error.non_field_errors[0] 
+              : err.error.non_field_errors;
+          } else if (err.error.detail) {
+            this.error = err.error.detail;
+          } else if (err.error.error) {
+            this.error = err.error.error;
+          } else {
+            // Try to extract first error message from error object
+            const firstKey = Object.keys(err.error)[0];
+            if (firstKey) {
+              const errorValue = err.error[firstKey];
+              this.error = Array.isArray(errorValue) ? errorValue[0] : errorValue;
+            } else {
+              this.error = 'Failed to create booking. Please try again.';
+            }
+          }
+        } else {
+          this.error = err.message || 'Failed to create booking. Please try again.';
+        }
       }
     });
   }

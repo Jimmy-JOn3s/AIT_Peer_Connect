@@ -2,7 +2,7 @@ from django.urls import path
 from .views import (
     BookingListCreateView, BookingDetailView, update_booking_status,
     user_bookings, admin_all_bookings, my_bookings, upcoming_bookings,
-    booking_conflicts
+    booking_conflicts, admin_approve_booking, pending_approvals
 )
 
 urlpatterns = [
@@ -17,6 +17,8 @@ urlpatterns = [
     
     # Admin endpoints
     path('admin/all/', admin_all_bookings, name='admin_all_bookings'),
+    path('admin/pending/', pending_approvals, name='pending_approvals'),
+    path('admin/<int:booking_id>/approve/', admin_approve_booking, name='admin_approve_booking'),
     
     # Utility endpoints
     path('conflicts/', booking_conflicts, name='booking_conflicts'),

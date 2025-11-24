@@ -11,6 +11,14 @@ class StudyGroup(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def get_member_count(self):
+        """Get the number of members in this group"""
+        return GroupMember.objects.filter(group=self).count()
+    
+    def can_make_booking(self):
+        """Check if group has enough members to make a booking (at least 2)"""
+        return self.get_member_count() >= 2
+
     def __str__(self):
         return self.name
 

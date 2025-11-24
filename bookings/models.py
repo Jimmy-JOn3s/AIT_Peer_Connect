@@ -23,6 +23,7 @@ class Booking(models.Model):
         """Validate booking constraints"""
         from django.core.exceptions import ValidationError
         from django.utils import timezone
+        from groups.models import GroupMember
         
         # Ensure end time is after start time
         if self.end_time <= self.start_time:
@@ -36,6 +37,33 @@ class Booking(models.Model):
         # Ensure start time is not in the past
         if self.start_time < timezone.now():
             raise ValidationError("Cannot create bookings in the past.")
+        
+        # Enforce library hours: 8 AM to 10 PM
+        start_hour = self.start_time.hour
+        end_hour = self.end_time.hour
+        
+        # Start time must be between 8 AM (08:00) and 8 PM (20:00)
+        # This ensures that a 2-hour booking starting at 8 PM ends at 10 PM
+        if start_hour < 8 or start_hour >= 20:
+            raise ValidationError(
+                "Bookings must start between 8:00 AM and 8:00 PM. "
+                "Facilities operate from 8:00 AM to 10:00 PM (library hours)."
+            )
+        
+        # End time must not exceed 10 PM (22:00)
+        if end_hour > 22 or (end_hour == 22 and self.end_time.minute > 0):
+            raise ValidationError(
+                "Bookings must end by 10:00 PM (library hours)."
+            )
+        
+        # Validate that group has at least 2 members
+        if self.group:
+            member_count = GroupMember.objects.filter(group=self.group).count()
+            if member_count < 2:
+                raise ValidationError(
+                    f"Group '{self.group.name}' must have at least 2 members to make a booking. "
+                    f"Current member count: {member_count}"
+                )
         
         # Check for overlapping bookings
         overlapping_bookings = Booking.objects.filter(

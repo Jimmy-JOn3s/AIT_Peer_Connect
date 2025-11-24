@@ -25,7 +25,15 @@ class BookingListCreateView(generics.ListCreateAPIView):
         if not user or not user.is_authenticated:
             raise PermissionDenied("Authentication credentials were not provided.")
         
-        serializer.save(user=user)
+        # Get the facility to check if approval is required
+        facility = serializer.validated_data.get('facility')
+        
+        # If facility doesn't require approval, auto-confirm the booking
+        if facility and not facility.approval_required:
+            serializer.save(user=user, status='confirmed')
+        else:
+            # Facility requires approval, save as pending
+            serializer.save(user=user, status='pending')
 
 
 class BookingDetailView(generics.RetrieveUpdateDestroyAPIView):
@@ -85,6 +93,74 @@ def update_booking_status(request, booking_id):
     
     serializer = BookingSerializer(booking)
     return Response(serializer.data)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def admin_approve_booking(request, booking_id):
+    """Admin endpoint to approve or reject a booking that requires approval"""
+    user = getattr(request, 'user', None)
+    
+    # Only admins can approve bookings
+    if not user.role == 'admin':
+        raise PermissionDenied("Only administrators can approve bookings.")
+    
+    booking = get_object_or_404(Booking, booking_id=booking_id)
+    
+    # Check if the facility requires approval
+    if not booking.facility.approval_required:
+        return Response(
+            {"error": "This facility does not require approval. Bookings are auto-confirmed."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+    
+    action = request.data.get('action')  # 'approve' or 'reject'
+    
+    if action == 'approve':
+        booking.status = 'confirmed'
+        booking.save()
+        serializer = BookingSerializer(booking)
+        return Response({
+            "message": "Booking approved successfully",
+            "booking": serializer.data
+        })
+    elif action == 'reject':
+        booking.status = 'cancelled'
+        booking.save()
+        serializer = BookingSerializer(booking)
+        return Response({
+            "message": "Booking rejected",
+            "booking": serializer.data
+        })
+    else:
+        return Response(
+            {"error": "Invalid action. Must be 'approve' or 'reject'"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def pending_approvals(request):
+    """Get all bookings pending admin approval (admin only)"""
+    user = getattr(request, 'user', None)
+    
+    # Only admins can access this endpoint
+    if not user.role == 'admin':
+        raise PermissionDenied("This endpoint is only accessible to administrators.")
+    
+    # Get all pending bookings for facilities that require approval
+    pending_bookings = Booking.objects.filter(
+        status='pending',
+        facility__approval_required=True
+    ).select_related('facility', 'user', 'group').order_by('created_at')
+    
+    serializer = BookingSerializer(pending_bookings, many=True)
+    
+    return Response({
+        "pending_bookings": serializer.data,
+        "count": len(serializer.data)
+    })
 
 
 @api_view(['GET'])

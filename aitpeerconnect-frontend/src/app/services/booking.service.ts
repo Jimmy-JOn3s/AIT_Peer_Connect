@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { endpoints } from '../../environments/api-endpoints';
 
@@ -40,47 +40,29 @@ export class BookingService {
 
   constructor(private http: HttpClient) {}
 
-  private getHeaders(): HttpHeaders {
-    const token = localStorage.getItem('access_token');
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` })
-    });
-  }
-
   // Get all bookings
   getBookings(): Observable<Booking[]> {
-    return this.http.get<Booking[]>(this.apiUrl + '/', {
-      headers: this.getHeaders()
-    });
+    return this.http.get<Booking[]>(this.apiUrl + '/');
   }
 
   // Get a specific booking by ID
   getBooking(id: number): Observable<Booking> {
-    return this.http.get<Booking>(`${this.apiUrl}/${id}/`, {
-      headers: this.getHeaders()
-    });
+    return this.http.get<Booking>(`${this.apiUrl}/${id}/`);
   }
 
   // Create a new booking
   createBooking(booking: Booking): Observable<Booking> {
-    return this.http.post<Booking>(this.apiUrl + '/', booking, {
-      headers: this.getHeaders()
-    });
+    return this.http.post<Booking>(this.apiUrl + '/', booking);
   }
 
   // Update an existing booking
   updateBooking(id: number, booking: Booking): Observable<Booking> {
-    return this.http.put<Booking>(`${this.apiUrl}/${id}/`, booking, {
-      headers: this.getHeaders()
-    });
+    return this.http.put<Booking>(`${this.apiUrl}/${id}/`, booking);
   }
 
   // Update booking status
   updateBookingStatus(id: number, status: 'pending' | 'confirmed' | 'cancelled' | 'completed'): Observable<Booking> {
-    return this.http.patch<Booking>(`${this.apiUrl}/${id}/status/`, { status }, {
-      headers: this.getHeaders()
-    });
+    return this.http.patch<Booking>(`${this.apiUrl}/${id}/status/`, { status });
   }
 
   // Cancel a booking (convenience method)
@@ -90,9 +72,7 @@ export class BookingService {
 
   // Get bookings for a specific user
   getUserBookings(userId: number): Observable<UserBookingsResponse> {
-    return this.http.get<UserBookingsResponse>(`${endpoints.users}/${userId}/bookings/`, {
-      headers: this.getHeaders()
-    });
+    return this.http.get<UserBookingsResponse>(`${endpoints.users}/${userId}/bookings/`);
   }
 
   // Get current user's bookings (convenience method)
@@ -106,9 +86,7 @@ export class BookingService {
 
   // Delete a booking
   deleteBooking(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}/`, {
-      headers: this.getHeaders()
-    });
+    return this.http.delete(`${this.apiUrl}/${id}/`);
   }
 
   // Admin: Get all bookings with filters
@@ -137,8 +115,6 @@ export class BookingService {
       }
     }
 
-    return this.http.get<{bookings: any[], count: number, filters_applied: any}>(url, {
-      headers: this.getHeaders()
-    });
+    return this.http.get<{bookings: any[], count: number, filters_applied: any}>(url);
   }
 }

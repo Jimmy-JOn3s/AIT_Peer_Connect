@@ -10,7 +10,7 @@ class FacilitySerializer(serializers.ModelSerializer):
         model = Facility
         fields = [
             'facility_id', 'name', 'type', 'capacity', 'location',
-            'available_now', 'created_at', 'updated_at'
+            'approval_required', 'available_now', 'created_at', 'updated_at'
         ]
         read_only_fields = ['facility_id', 'created_at', 'updated_at']
     

@@ -6,6 +6,7 @@ class StudyGroupSerializer(serializers.ModelSerializer):
     """Serializer for StudyGroup model"""
     created_by_username = serializers.CharField(source='created_by.username', read_only=True)
     member_count = serializers.SerializerMethodField()
+    can_make_booking = serializers.SerializerMethodField()
     average_rating = serializers.SerializerMethodField()
     discussion_count = serializers.SerializerMethodField()
     
@@ -13,7 +14,8 @@ class StudyGroupSerializer(serializers.ModelSerializer):
         model = StudyGroup
         fields = [
             'group_id', 'name', 'subject_tags', 'created_by', 'created_by_username',
-            'member_count', 'average_rating', 'discussion_count', 'created_at', 'updated_at'
+            'member_count', 'can_make_booking', 'average_rating', 'discussion_count', 
+            'created_at', 'updated_at'
         ]
         # created_by should be set server-side from the authenticated user (JWT)
         read_only_fields = ['group_id', 'created_by', 'created_at', 'updated_at']
@@ -21,6 +23,10 @@ class StudyGroupSerializer(serializers.ModelSerializer):
     def get_member_count(self, obj):
         """Get number of members in the group"""
         return obj.groupmember_set.count()
+    
+    def get_can_make_booking(self, obj):
+        """Check if group has at least 2 members to make bookings"""
+        return obj.groupmember_set.count() >= 2
 
     def get_average_rating(self, obj):
         """Get average rating for the group. Returns 0 if no ratings exist."""

@@ -77,10 +77,12 @@
             [(ngModel)]="bookingFormData.start_time" 
             name="start_time"
             required
+            min="08:00"
+            max="20:00"
             step="3600"
             (change)="onStartTimeChange()"
           >
-          <small class="form-help">Must be on the hour (e.g., 9:00, 10:00)</small>
+          <small class="form-help">Facility hours: 8:00 AM - 10:00 PM. Bookings must start between 8:00 AM - 8:00 PM</small>
         </div>
 
         <!-- End Date & Time (Read-only - Auto-calculated) -->
@@ -111,7 +113,9 @@
       </div>
 
       <div class="booking-notes">
-        <p><strong>Note:</strong> Your booking will be pending approval. You'll receive a notification once it's confirmed.</p>
+        <p><strong>Library Hours:</strong> Facilities are available from 8:00 AM to 10:00 PM daily.</p>
+        <p><strong>Duration:</strong> All bookings are exactly 2 hours long.</p>
+        <p><strong>Approval:</strong> Your booking will be pending approval. You'll receive a notification once it's confirmed.</p>
         <p><strong>Group Booking:</strong> This booking will be made on behalf of the selected group. All group members will be able to see this booking.</p>
       </div>
       
