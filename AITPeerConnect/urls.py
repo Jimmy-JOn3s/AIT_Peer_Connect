@@ -1,6 +1,11 @@
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularRedocView,
+    SpectacularSwaggerView,
+)
 
 # Organized URL patterns by app
 api_urlpatterns = [
@@ -34,6 +39,11 @@ urlpatterns = [
     
     # Dashboard endpoints  
     path('api/dashboard/', include('dashboard.urls')),
+    
+    # OpenAPI schema & docs
+    path('api/schema/', SpectacularAPIView.as_view(), name='api-schema'),
+    path('api/docs/swagger/', SpectacularSwaggerView.as_view(url_name='api-schema'), name='swagger-ui'),
+    path('api/docs/redoc/', SpectacularRedocView.as_view(url_name='api-schema'), name='redoc'),
 ]
 
 # Serve static files during development
