@@ -124,6 +124,42 @@
       <p>{{ selectedDiscussion.body }}</p>
     </div>
 
+    <div class="attachments-section" *ngIf="selectedDiscussion">
+      <!-- Handle array-style attachments (e.g. ["url1","url2"] or [{url,name},...]) -->
+      <ng-container *ngIf="selectedDiscussion.attachments?.length > 0; else attachmentsObject">
+      <h2>Attachments</h2>
+      <ul class="attachments-list">
+        <li *ngFor="let file of selectedDiscussion.attachments; let i = index">
+        <a
+          [href]="file?.url || file"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ file?.name || ('Attachment ' + (i + 1)) }}
+        </a>
+        </li>
+      </ul>
+      </ng-container>
+
+      <!-- Handle object-style attachments (e.g. { key1: 'url', key2: { url, name } }) -->
+      <ng-template #attachmentsObject>
+      <ng-container *ngIf="selectedDiscussion.attachments && (selectedDiscussion.attachments | keyvalue).length">
+        <h2>Attachments</h2>
+        <ul class="attachments-list">
+        <li *ngFor="let kv of selectedDiscussion.attachments | keyvalue; let i = index">
+          <a
+          [href]="kv.value?.url || kv.value || kv.key"
+          target="_blank"
+          rel="noopener noreferrer"
+          >
+          {{ kv.value?.name || kv.key || ('Attachment ' + (i + 1)) }}
+          </a>
+        </li>
+        </ul>
+      </ng-container>
+      </ng-template>
+    </div>
+
     <!-- Comments Section -->
     <div class="comments-section">
       <h2>Comments ({{ comments.length }})</h2>
@@ -228,6 +264,23 @@
             placeholder="Enter discussion content"
             rows="6"
           ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="discussionAttachment">Attachments (optional, up to 5)</label>
+          <input
+            id="discussionAttachment"
+            type="file"
+            multiple
+            (change)="onFileSelected($event)"
+            accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg"
+          />
+          <small class="help-text">
+            Allowed: PDF, Word, PowerPoint, Excel, PNG/JPG. Max 10 MB each, up to 5 files.
+          </small>
+          <ul class="selected-file" *ngIf="selectedFileNames.length">
+            <li *ngFor="let name of selectedFileNames">{{ name }}</li>
+          </ul>
         </div>
         
         <div class="form-group">

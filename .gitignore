@@ -5,3 +5,4 @@ postgres_data/
 *.md
 .scannerwork/
 db.sqlite3
+discussion_attachments/

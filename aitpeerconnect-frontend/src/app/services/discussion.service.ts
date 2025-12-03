@@ -8,6 +8,7 @@ export interface Discussion {
   group: number;
   title: string;
   body: string;
+  attachment?: string;
   author?: number;
   author_username?: string;
   status: 'draft' | 'published';
@@ -53,7 +54,6 @@ export class DiscussionService {
   private getHeaders(): HttpHeaders {
     const token = localStorage.getItem('access_token');
     return new HttpHeaders({
-      'Content-Type': 'application/json',
       ...(token && { Authorization: `Bearer ${token}` })
     });
   }
@@ -76,8 +76,8 @@ export class DiscussionService {
   }
 
   // Create a new discussion
-  createDiscussion(discussion: Discussion): Observable<Discussion> {
-    return this.http.post<Discussion>(`${this.apiUrl}/`, discussion, {
+  createDiscussion(form: FormData): Observable<Discussion> {
+    return this.http.post<Discussion>(`${this.apiUrl}/`, form, {
       headers: this.getHeaders()
     });
   }

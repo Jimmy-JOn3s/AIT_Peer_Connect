@@ -15,6 +15,10 @@ class Discussion(models.Model):
     body = models.TextField()
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='discussions')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
+    # Primary attachment kept for backward compatibility
+    attachment = models.FileField(upload_to='discussion_attachments/', null=True, blank=True)
+    # Support up to 5 additional attachments as a JSON list of file paths
+    attachments = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

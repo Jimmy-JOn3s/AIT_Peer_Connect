@@ -33,6 +33,8 @@ export class Discussions implements OnInit {
     body: '',
     status: 'published'
   };
+  selectedFiles: File[] = [];
+  selectedFileNames: string[] = [];
   
   // Comment form
   newCommentBody = '';
@@ -220,6 +222,45 @@ export class Discussions implements OnInit {
     return true;
   }
 
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) {
+      this.selectedFiles = [];
+      this.selectedFileNames = [];
+      return;
+    }
+
+    const maxSizeMb = 10;
+    const allowedExtensions = ['.pdf', '.doc', '.docx', '.ppt', '.pptx', '.xls', '.xlsx', '.png', '.jpg', '.jpeg'];
+    const files = Array.from(input.files);
+
+    if (files.length > 5) {
+      this.error = 'You can upload up to 5 files.';
+      this.selectedFiles = [];
+      this.selectedFileNames = [];
+      return;
+    }
+
+    for (const file of files) {
+      const nameLower = file.name.toLowerCase();
+      if (!allowedExtensions.some(ext => nameLower.endsWith(ext))) {
+        this.error = 'Unsupported file type. Allowed: pdf, doc(x), ppt(x), xls(x), png, jpg.';
+        this.selectedFiles = [];
+        this.selectedFileNames = [];
+        return;
+      }
+      if (file.size > maxSizeMb * 1024 * 1024) {
+        this.error = `Each file must be <= ${maxSizeMb} MB.`;
+        this.selectedFiles = [];
+        this.selectedFileNames = [];
+        return;
+      }
+    }
+
+    this.selectedFiles = files;
+    this.selectedFileNames = files.map(f => f.name);
+  }
+
   closeCreateForm(): void {
     this.showCreateForm = false;
     this.formData = {
@@ -228,6 +269,8 @@ export class Discussions implements OnInit {
       body: '',
       status: 'published'
     };
+    this.selectedFiles = [];
+    this.selectedFileNames = [];
   }
 
   createDiscussion(): void {
@@ -239,7 +282,16 @@ export class Discussions implements OnInit {
     this.isLoading = true;
     this.error = '';
 
-    this.discussionService.createDiscussion(this.formData).subscribe({
+    const payload = new FormData();
+    payload.append('group', String(this.formData.group));
+    payload.append('title', this.formData.title.trim());
+    payload.append('body', this.formData.body.trim());
+    payload.append('status', this.formData.status);
+    this.selectedFiles.forEach(file => {
+      payload.append('attachments', file);
+    });
+
+    this.discussionService.createDiscussion(payload).subscribe({
       next: (newDiscussion) => {
         this.discussions.unshift(newDiscussion);
         this.successMessage = 'Discussion created successfully!';
