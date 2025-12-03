@@ -3,6 +3,13 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { endpoints } from '../../environments/api-endpoints';
 
+export interface BookingSlot {
+  time_slot: string;
+  start_time: string;
+  end_time: string;
+  booked_by: string;
+}
+
 export interface Facility {
   facility_id?: number;
   name: string;
@@ -10,6 +17,11 @@ export interface Facility {
   capacity: number;
   location: string;
   available_now?: boolean;
+  current_slot?: string;
+  booked_by?: string;
+  redis_sync?: boolean;
+  todays_bookings?: BookingSlot[];
+  total_bookings_today?: number;
   created_at?: string;
   updated_at?: string;
 }

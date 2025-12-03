@@ -57,6 +57,10 @@ export class Facilities implements OnInit {
     this.facilityService.getFacilities().subscribe({
       next: (facilities) => {
         this.facilities = facilities;
+        // Merge booking data if available facilities already loaded
+        if (this.availableFacilities.length > 0) {
+          this.mergeFacilityData();
+        }
         this.currentPage = 1;
         this.filterFacilities();
         this.isLoading = false;
@@ -73,12 +77,38 @@ export class Facilities implements OnInit {
     this.facilityService.getAvailableFacilities().subscribe({
       next: (response) => {
         this.availableFacilities = response.available_facilities;
+        // Merge booking data into facilities array
+        this.mergeFacilityData();
         this.currentPage = 1;
         this.filterFacilities();
       },
       error: (err) => {
         console.warn('Failed to load available facilities:', err);
       }
+    });
+  }
+
+  mergeFacilityData(): void {
+    // Create a map of available facilities with their extended data
+    const availableMap = new Map(
+      this.availableFacilities.map(f => [f.facility_id, f])
+    );
+
+    // Merge the data into the main facilities array
+    this.facilities = this.facilities.map(facility => {
+      const availableData = availableMap.get(facility.facility_id);
+      if (availableData) {
+        return {
+          ...facility,
+          available_now: availableData.available_now,
+          current_slot: availableData.current_slot,
+          booked_by: availableData.booked_by,
+          redis_sync: availableData.redis_sync,
+          todays_bookings: availableData.todays_bookings,
+          total_bookings_today: availableData.total_bookings_today
+        };
+      }
+      return facility;
     });
   }
 
@@ -204,7 +234,7 @@ export class Facilities implements OnInit {
 
   onBookingCreated(booking: Booking): void {
     this.successMessage = `Booking created successfully for ${this.selectedFacilityForBooking?.name}!`;
-    this.loadAvailableFacilities(); // Refresh availability
+    this.loadAvailableFacilities(); // Refresh availability and merge data
     this.closeBookingModal();
   }
 

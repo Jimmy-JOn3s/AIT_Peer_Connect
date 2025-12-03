@@ -3,6 +3,9 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 from django.db.models import Avg
+import redis
+import json
+import os
 from .models import Facility
 from .serializers import FacilitySerializer
 
@@ -34,9 +37,68 @@ def available_facilities(request):
     ).distinct()
     
     serializer = FacilitySerializer(facilities, many=True)
+    facilities_data = serializer.data
+    
+    # Get library room availability and bookings from Redis
+    try:
+        r = redis.Redis(
+            host=os.getenv("REDIS_HOST", "localhost"),
+            port=int(os.getenv("REDIS_PORT", 6379)),
+            db=0,
+            socket_connect_timeout=2
+        )
+        
+        # Get current availability
+        library_rooms_data = r.get("library_rooms")
+        # Get full day bookings
+        library_bookings_data = r.get("library_bookings")
+        
+        library_availability = {}
+        library_bookings_map = {}
+        
+        if library_rooms_data:
+            library_rooms = json.loads(library_rooms_data)
+            library_availability = {room['name']: room for room in library_rooms}
+        
+        if library_bookings_data:
+            library_bookings = json.loads(library_bookings_data)
+            library_bookings_map = {room['name']: room for room in library_bookings}
+        
+        # Update facilities data with Redis information
+        for facility in facilities_data:
+            facility_name = facility.get('name', '')
+            
+            # Check if this facility matches a library room
+            if facility_name in library_availability:
+                room_info = library_availability[facility_name]
+                facility['available_now'] = room_info['available']
+                facility['current_slot'] = room_info.get('current_slot')
+                facility['booked_by'] = room_info.get('booked_by')
+                facility['redis_sync'] = True
+            else:
+                facility['redis_sync'] = False
+            
+            # Add full day bookings if available
+            if facility_name in library_bookings_map:
+                booking_info = library_bookings_map[facility_name]
+                facility['todays_bookings'] = booking_info.get('bookings', [])
+                facility['total_bookings_today'] = booking_info.get('total_bookings', 0)
+            else:
+                facility['todays_bookings'] = []
+                facility['total_bookings_today'] = 0
+    
+    except Exception as e:
+        # Log error but don't fail the request
+        print(f"Redis error: {str(e)}")
+        # Add fallback indicator
+        for facility in facilities_data:
+            facility['redis_sync'] = False
+            facility['todays_bookings'] = []
+            facility['total_bookings_today'] = 0
+    
     return Response({
-        "available_facilities": serializer.data,
-        "count": len(serializer.data),
+        "available_facilities": facilities_data,
+        "count": len(facilities_data),
         "timestamp": now
     })
 

@@ -89,11 +89,36 @@
                 {{ isFacilityAvailable(selectedFacility) ? '✓ Available' : '✗ Currently Booked' }}
               </span>
             </div>
+            <div class="info-item" *ngIf="selectedFacility.current_slot">
+              <label>Current Time Slot:</label>
+              <span>{{ selectedFacility.current_slot }}</span>
+            </div>
+            <div class="info-item" *ngIf="selectedFacility.booked_by">
+              <label>Currently Booked By:</label>
+              <span>{{ selectedFacility.booked_by }}</span>
+            </div>
             <div class="info-item">
               <label>Created:</label>
               <span>{{ formatDate(selectedFacility.created_at || '') }}</span>
             </div>
           </div>
+        </div>
+
+        <!-- Today's Bookings Section -->
+        <div class="details-section" *ngIf="selectedFacility.todays_bookings && selectedFacility.todays_bookings.length > 0">
+          <h3>Today's Bookings Schedule 
+            <span class="booking-count">({{ selectedFacility.total_bookings_today }} slots booked)</span>
+          </h3>
+          <div class="bookings-timeline">
+            <div *ngFor="let booking of selectedFacility.todays_bookings" class="booking-slot">
+              <div class="booking-time">{{ booking.time_slot }}</div>
+              <div class="booking-person">{{ booking.booked_by }}</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="details-section" *ngIf="!selectedFacility.todays_bookings || selectedFacility.todays_bookings.length === 0">
+          <p class="no-bookings">No bookings scheduled for today</p>
         </div>
       </div>
       
