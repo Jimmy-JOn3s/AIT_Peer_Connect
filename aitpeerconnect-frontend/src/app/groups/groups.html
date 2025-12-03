@@ -337,8 +337,8 @@
       </button>
     </div>
 
-  <div *ngFor="let group of pagedGroups" class="group-card">
-      <div class="group-header">
+    <div *ngFor="let group of pagedGroups" class="group-card" (click)="showGroupDetails(group)" tabindex="0">
+      <div class="group-header" (click)="$event.stopPropagation()">
         <h3>{{ group.name }}</h3>
         <div class="group-actions" *ngIf="canEditGroup(group)">
           <button class="action-btn edit-btn" (click)="showEditForm(group)" title="Edit group">
@@ -382,7 +382,7 @@
         </div>
       </div>
       
-      <div class="group-footer">
+      <div class="group-footer" (click)="$event.stopPropagation()">
         <button 
           *ngIf="canJoinGroup(group)" 
           class="btn-secondary join-btn"

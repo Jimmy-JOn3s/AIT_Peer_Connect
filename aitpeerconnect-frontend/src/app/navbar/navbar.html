@@ -1,31 +1,38 @@
-<nav class="navbar">
-  <div class="navbar-logo">
-    <a routerLink="/home">AIT Peer Connect</a>
+<nav class="navbar" aria-label="Main">
+  <div class="navbar-left">
+    <div class="navbar-logo">
+      <a routerLink="/home">AIT PeerConnect</a>
+    </div>
+
+    <button class="navbar-toggle" type="button" aria-label="Toggle navigation" (click)="isMenuOpen = !isMenuOpen">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
   </div>
-<ng-container *ngIf="isAuthenticated">
-  <ul class="navbar-links">
-
-    <li><a routerLink="/home">Dashboard</a></li>
-    <li><a routerLink="/groups">Groups</a></li>
-    <li><a routerLink="/discussions">Discussions</a></li>
-    <li><a routerLink="/facilities">Facilities</a></li>
-    <li><a routerLink="/my-bookings">My Bookings</a></li>
-  </ul>
-</ng-container>
-
-<div class="navbar-actions">
-  <a class="btn-doc" routerLink="/user-management">User Management</a>
-  <ng-container *ngIf="!isAuthenticated">
-    <button class="btn-login" routerLink="/login">Login</button>
-    <button class="btn-signup" routerLink="/signup">Sign Up</button>
-  </ng-container>
 
   <ng-container *ngIf="isAuthenticated">
-    <button class="btn-admin-switch" *ngIf="isAdmin" (click)="switchToAdminMode()" title="Switch to Admin Mode">
-      ⚡ Admin Mode
-    </button>
-    <button class="btn-logout" (click)="logout()">Logout</button>
+    <ul class="navbar-links" [class.open]="isMenuOpen">
+      <li><a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a></li>
+      <li><a routerLink="/groups" routerLinkActive="active">Groups</a></li>
+      <li><a routerLink="/discussions" routerLinkActive="active">Discussions</a></li>
+      <li><a routerLink="/facilities" routerLinkActive="active">Facilities</a></li>
+    </ul>
   </ng-container>
-</div>
 
+  <div class="navbar-actions" [class.open]="isMenuOpen">
+    <a class="btn-doc" routerLink="/user-management">User Management</a>
+
+    <ng-container *ngIf="!isAuthenticated">
+      <button class="btn-login" routerLink="/login">Login</button>
+      <button class="btn-signup" routerLink="/signup">Sign Up</button>
+    </ng-container>
+
+    <ng-container *ngIf="isAuthenticated">
+      <button class="btn-admin-switch" *ngIf="isAdmin" (click)="switchToAdminMode()" title="Switch to Admin Mode">
+        ⚡ Admin Mode
+      </button>
+      <button class="btn-logout" (click)="logout()">Logout</button>
+    </ng-container>
+  </div>
 </nav>

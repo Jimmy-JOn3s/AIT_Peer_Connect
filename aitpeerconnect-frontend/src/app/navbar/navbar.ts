@@ -16,6 +16,8 @@ export class NavbarComponent {
   private router = inject(Router);
   private adminModeService = inject(AdminModeService);
 
+  isMenuOpen = false;
+
   get isAuthenticated(): boolean {
     return this.authService.isLoggedIn();
   }

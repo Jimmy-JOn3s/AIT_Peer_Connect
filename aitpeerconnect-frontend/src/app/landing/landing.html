@@ -1,14 +1,16 @@
 <div class="landing-container">
-  <header class="hero">
+  <header class="hero" aria-labelledby="landing-title">
     <div class="hero-content">
-      <h1 class="app-title">AIT PeerConnect</h1>
+      <p class="eyebrow">For AIT students and study groups</p>
+      <h1 id="landing-title" class="app-title">AIT PeerConnect</h1>
       <p class="subtitle">
-        Connecting AIT students through smarter collaboration, verified study groups, and streamlined facility access.
+        Connect with peers, join verified study groups, and book campus facilities in one focused workspace.
       </p>
-      <div class="cta-buttons">
-        <button routerLink="/login" class="btn-primary">Login</button>
-        <button routerLink="/signup" class="btn-secondary">Sign Up</button>
+      <div class="cta-buttons" aria-label="Primary actions">
+        <button routerLink="/login" class="btn btn-primary">Login</button>
+        <button routerLink="/signup" class="btn btn-outline-primary">Create an account</button>
       </div>
+      <p class="helper-text">Use your AIT email to sign in securely.</p>
     </div>
   </header>
 

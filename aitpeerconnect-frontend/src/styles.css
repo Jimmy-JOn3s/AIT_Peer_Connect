@@ -5,8 +5,111 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background-color: #001f3f; /* your page’s background */
-  color: #fff;
-  font-family: 'Inter', sans-serif;
+  background-color: #0a192f;
+  color: #ccd6f6;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   overflow-x: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Utility classes */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.btn {
+  cursor: pointer;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.65rem 1.3rem;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.btn-primary {
+  background: #64ffda;
+  color: #0a192f;
+}
+
+.btn-primary:hover {
+  background: #52d3b0;
+}
+
+.btn-outline-primary {
+  background: transparent;
+  color: #64ffda;
+  border: 1px solid #64ffda;
+}
+
+.btn-outline-primary:hover {
+  background: #64ffda;
+  color: #0a192f;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: #64ffda;
+  border: 1px solid #64ffda;
+}
+
+.btn-secondary:hover {
+  background: #64ffda;
+  color: #0a192f;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #112240;
+  color: #a8b2d1;
+  font-size: 0.8rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.badge-success {
+  background: rgba(100, 255, 218, 0.12);
+  color: #64ffda;
+}
+
+.badge-warning {
+  background: rgba(255, 209, 102, 0.15);
+  color: #ffd166;
+}
+
+.badge-danger {
+  background: rgba(255, 107, 107, 0.15);
+  color: #ff6b6b;
 }

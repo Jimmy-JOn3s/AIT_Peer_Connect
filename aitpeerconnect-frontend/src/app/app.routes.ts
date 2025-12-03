@@ -48,11 +48,7 @@ export const routes: Routes = [
     loadComponent: () => import('./facilities/facilities').then(m => m.Facilities),
     canActivate: [authGuard] // show facilities only if logged in
   },
-  {
-    path: 'my-bookings',
-    loadComponent: () => import('./user-bookings/user-bookings').then(m => m.UserBookings),
-    canActivate: [authGuard] // show bookings only if logged in
-  },
+  // 'my-bookings' temporarily disabled in UI
   
   // Admin Routes
   {

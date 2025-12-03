@@ -146,8 +146,8 @@
       <p *ngIf="!searchTerm && !filterByType && !showOnlyAvailable">No facilities have been added yet.</p>
     </div>
 
-  <div *ngFor="let facility of pagedFacilities" class="facility-card">
-      <div class="facility-header">
+    <div *ngFor="let facility of pagedFacilities" class="facility-card" (click)="showFacilityDetails(facility)" tabindex="0">
+      <div class="facility-header" (click)="$event.stopPropagation()">
         <h3>{{ facility.name }}</h3>
       </div>
       
@@ -171,7 +171,7 @@
         </div>
       </div>
       
-      <div class="facility-footer">
+      <div class="facility-footer" (click)="$event.stopPropagation()">
         <button 
           *ngIf="isLoggedIn() && isFacilityAvailable(facility)" 
           class="btn-secondary book-btn"

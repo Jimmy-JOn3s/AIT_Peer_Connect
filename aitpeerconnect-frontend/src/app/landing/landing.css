@@ -22,6 +22,14 @@
   margin: 0 auto;
 }
 
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  color: #64ffda;
+  margin-bottom: 0.75rem;
+}
+
 .app-title {
   color: #64ffda;
   font-size: 3rem;
@@ -55,43 +63,17 @@ button {
 .btn-primary {
   background: #64ffda;
   color: #0a192f;
-  border: none;
-}
+  .cta-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
 
-.btn-primary:hover {
-  background: #52d3b0;
-}
-
-.btn-secondary {
-  background: transparent;
-  color: #64ffda;
-  border: 1px solid #64ffda;
-}
-
-.btn-secondary:hover {
-  background: #64ffda;
-  color: #0a192f;
-}
-
-/* === About Section === */
-.about {
-  background: #112240;
-  padding: 4rem 2rem;
-  text-align: center;
-}
-
-.about h2 {
-  color: #64ffda;
-  font-size: 2rem;
-  margin-bottom: 1.5rem;
-}
-
-.about p {
-  color: #a8b2d1;
-  max-width: 800px;
-  margin: 0.75rem auto;
-}
-
+  .helper-text {
+    margin-top: 0.75rem;
+    color: #8892b0;
+    font-size: 0.9rem;
+  }
 /* === Features Section === */
 .features {
   background: #0a192f;
