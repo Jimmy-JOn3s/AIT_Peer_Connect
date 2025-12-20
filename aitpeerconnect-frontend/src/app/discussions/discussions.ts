@@ -455,4 +455,29 @@ export class Discussions implements OnInit {
       minute: '2-digit'
     });
   }
+
+  // Helper methods for attachments
+  getAttachmentUrl(file: any): string {
+    if (typeof file === 'string') return file;
+    if (file && typeof file === 'object' && file.url) return file.url;
+    return '';
+  }
+
+  getAttachmentName(file: any, index: number): string {
+    if (typeof file === 'string') return `Attachment ${index + 1}`;
+    if (file && typeof file === 'object' && file.name) return file.name;
+    return `Attachment ${index + 1}`;
+  }
+
+  getAttachmentUrlFromKv(value: any, key: string): string {
+    if (typeof value === 'string') return value;
+    if (value && typeof value === 'object' && value.url) return value.url;
+    return key;
+  }
+
+  getAttachmentNameFromKv(value: any, key: string, index: number): string {
+    if (value && typeof value === 'object' && value.name) return value.name;
+    if (typeof key === 'string') return key;
+    return `Attachment ${index + 1}`;
+  }
 }

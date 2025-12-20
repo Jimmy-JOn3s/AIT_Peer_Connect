@@ -126,16 +126,16 @@
 
     <div class="attachments-section" *ngIf="selectedDiscussion">
       <!-- Handle array-style attachments (e.g. ["url1","url2"] or [{url,name},...]) -->
-      <ng-container *ngIf="selectedDiscussion.attachments?.length > 0; else attachmentsObject">
+      <ng-container *ngIf="selectedDiscussion.attachments && selectedDiscussion.attachments.length > 0; else attachmentsObject">
       <h2>Attachments</h2>
       <ul class="attachments-list">
         <li *ngFor="let file of selectedDiscussion.attachments; let i = index">
         <a
-          [href]="file?.url || file"
+          [href]="getAttachmentUrl(file)"
           target="_blank"
           rel="noopener noreferrer"
         >
-          {{ file?.name || ('Attachment ' + (i + 1)) }}
+          {{ getAttachmentName(file, i) }}
         </a>
         </li>
       </ul>
@@ -148,11 +148,11 @@
         <ul class="attachments-list">
         <li *ngFor="let kv of selectedDiscussion.attachments | keyvalue; let i = index">
           <a
-          [href]="kv.value?.url || kv.value || kv.key"
+          [href]="getAttachmentUrlFromKv(kv.value, kv.key)"
           target="_blank"
           rel="noopener noreferrer"
           >
-          {{ kv.value?.name || kv.key || ('Attachment ' + (i + 1)) }}
+          {{ getAttachmentNameFromKv(kv.value, kv.key, i) }}
           </a>
         </li>
         </ul>

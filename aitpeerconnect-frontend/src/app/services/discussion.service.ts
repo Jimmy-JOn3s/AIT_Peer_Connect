@@ -9,6 +9,7 @@ export interface Discussion {
   title: string;
   body: string;
   attachment?: string;
+  attachments?: any[];
   author?: number;
   author_username?: string;
   status: 'draft' | 'published';

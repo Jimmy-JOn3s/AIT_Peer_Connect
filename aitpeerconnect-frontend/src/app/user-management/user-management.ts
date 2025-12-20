@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NavbarComponent } from '../navbar/navbar';
 
 interface Persona {
   picture: string;
@@ -20,7 +19,7 @@ interface Persona {
 @Component({
   selector: 'app-user-management',
   standalone: true,
-  imports: [CommonModule, NavbarComponent],
+  imports: [CommonModule],
   templateUrl: './user-management.html',
   styleUrls: ['./user-management.css']
 })

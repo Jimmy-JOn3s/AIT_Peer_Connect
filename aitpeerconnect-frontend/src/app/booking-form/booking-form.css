@@ -5,7 +5,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(10, 25, 47, 0.95);
+  background: rgba(10, 10, 10, 0.95);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -15,8 +15,8 @@
 
 /* Form Card */
 .form-card {
-  background: #172a45;
-  border: 1px solid #233554;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
   border-radius: 8px;
   max-height: 90vh;
   overflow-y: auto;
@@ -36,11 +36,11 @@
   align-items: center;
   margin-bottom: 1.5rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid #233554;
+  border-bottom: 1px solid #2a2a2a;
 }
 
 .form-header h2 {
-  color: #64ffda;
+  color: #a4a4a4;
   margin: 0;
   font-size: 1.5rem;
 }
@@ -48,7 +48,7 @@
 .close-btn {
   background: none;
   border: none;
-  color: #8892b0;
+  color: #9e9e9e;
   cursor: pointer;
   font-size: 1.5rem;
   padding: 0;
@@ -62,8 +62,8 @@
 }
 
 .close-btn:hover {
-  background: #233554;
-  color: #ccd6f6;
+  background: #2a2a2a;
+  color: #e0e0e0;
 }
 
 /* Messages */
@@ -79,8 +79,8 @@
 
 .success-msg {
   background: #1e3a32;
-  border: 1px solid #64ffda;
-  color: #64ffda;
+  border: 1px solid #a4a4a4;
+  color: #a4a4a4;
 }
 
 .error-msg {
@@ -97,16 +97,16 @@
 
 /* Facility Info */
 .facility-info {
-  background: #0a192f;
+  background: #0a0a0a;
   padding: 1rem;
   border-radius: 6px;
   margin-bottom: 1.5rem;
-  border: 1px solid #233554;
+  border: 1px solid #2a2a2a;
 }
 
 .info-item {
   margin-bottom: 0.5rem;
-  color: #8892b0;
+  color: #9e9e9e;
 }
 
 .info-item:last-child {
@@ -114,7 +114,7 @@
 }
 
 .info-item strong {
-  color: #ccd6f6;
+  color: #e0e0e0;
 }
 
 /* Form Elements */
@@ -125,7 +125,7 @@
 .form-group label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #ccd6f6;
+  color: #e0e0e0;
   font-weight: 500;
 }
 
@@ -134,10 +134,10 @@
 .form-select {
   width: 100%;
   padding: 0.75rem;
-  background: #0a192f;
-  border: 1px solid #233554;
+  background: #0a0a0a;
+  border: 1px solid #2a2a2a;
   border-radius: 6px;
-  color: #ccd6f6;
+  color: #e0e0e0;
   font-size: 0.9rem;
   transition: border-color 0.2s ease;
 }
@@ -146,24 +146,24 @@
 .form-group select:focus,
 .form-select:focus {
   outline: none;
-  border-color: #64ffda;
+  border-color: #a4a4a4;
 }
 
 .form-select option {
-  background: #0a192f;
-  color: #ccd6f6;
+  background: #0a0a0a;
+  color: #e0e0e0;
 }
 
 .form-help {
   display: block;
   margin-top: 0.25rem;
   font-size: 0.8rem;
-  color: #8892b0;
+  color: #9e9e9e;
   line-height: 1.4;
 }
 
 .readonly-field {
-  background-color: #112240 !important;
+  background-color: #1a1a1a !important;
   cursor: not-allowed;
   opacity: 0.7;
   border-color: #1a2b42 !important;
@@ -179,12 +179,12 @@
 }
 
 .no-groups-warning a {
-  color: #64ffda;
+  color: #a4a4a4;
   text-decoration: underline;
 }
 
 .no-groups-warning a:hover {
-  color: #52d3b0;
+  color: #cccccc;
 }
 
 /* Booking Form Grid */
@@ -198,7 +198,7 @@
 /* Booking Notes */
 .booking-notes {
   background: #1e3a32;
-  border: 1px solid #64ffda;
+  border: 1px solid #a4a4a4;
   padding: 1rem;
   border-radius: 6px;
   margin-bottom: 1.5rem;
@@ -206,7 +206,7 @@
 
 .booking-notes p {
   margin: 0 0 0.5rem 0;
-  color: #64ffda;
+  color: #a4a4a4;
   font-size: 0.9rem;
   line-height: 1.4;
 }
@@ -222,7 +222,7 @@
   justify-content: flex-end;
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid #233554;
+  border-top: 1px solid #2a2a2a;
 }
 
 /* Buttons */
@@ -237,30 +237,30 @@ button {
 }
 
 .btn-primary {
-  background: #64ffda;
-  color: #0a192f;
+  background: #a4a4a4;
+  color: #0a0a0a;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #52d3b0;
+  background: #cccccc;
   transform: translateY(-1px);
 }
 
 .btn-primary:disabled {
   background: #4a6741;
-  color: #8892b0;
+  color: #9e9e9e;
   cursor: not-allowed;
 }
 
 .btn-secondary {
   background: transparent;
-  border: 1px solid #64ffda;
-  color: #64ffda;
+  border: 1px solid #a4a4a4;
+  color: #a4a4a4;
 }
 
 .btn-secondary:hover {
-  background: #64ffda;
-  color: #0a192f;
+  background: #a4a4a4;
+  color: #0a0a0a;
 }
 
 /* Animations */

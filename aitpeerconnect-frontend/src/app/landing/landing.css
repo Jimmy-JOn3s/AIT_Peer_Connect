@@ -1,7 +1,7 @@
 /* === Global Styles === */
 .landing-container {
-  background: #0a192f;
-  color: #ccd6f6;
+  background: #0a0a0a;
+  color: #e0e0e0;
   font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
@@ -9,7 +9,7 @@
 
 /* === Hero Section === */
 .hero {
-  background: linear-gradient(135deg, #0a192f 40%, #112240 100%);
+  background: linear-gradient(135deg, #0a0a0a 40%, #1a1a1a 100%);
   padding: 6rem 2rem 5rem;
   text-align: center;
   display: flex;
@@ -26,12 +26,12 @@
   text-transform: uppercase;
   letter-spacing: 0.12em;
   font-size: 0.75rem;
-  color: #64ffda;
+  color: #a4a4a4;
   margin-bottom: 0.75rem;
 }
 
 .app-title {
-  color: #64ffda;
+  color: #a4a4a4;
   font-size: 3rem;
   font-weight: 700;
   letter-spacing: 1px;
@@ -39,7 +39,7 @@
 }
 
 .subtitle {
-  color: #a8b2d1;
+  color: #9e9e9e;
   font-size: 1.1rem;
   margin-bottom: 2rem;
 }
@@ -61,28 +61,30 @@ button {
 }
 
 .btn-primary {
-  background: #64ffda;
-  color: #0a192f;
-  .cta-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-  }
+  background: #a4a4a4;
+  color: #0a0a0a;
+}
 
-  .helper-text {
-    margin-top: 0.75rem;
-    color: #8892b0;
-    font-size: 0.9rem;
-  }
+.cta-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.helper-text {
+  margin-top: 0.75rem;
+  color: #9e9e9e;
+  font-size: 0.9rem;
+}
 /* === Features Section === */
 .features {
-  background: #0a192f;
+  background: #0a0a0a;
   padding: 4rem 2rem;
   text-align: center;
 }
 
 .features h2 {
-  color: #64ffda;
+  color: #a4a4a4;
   font-size: 2rem;
   margin-bottom: 2rem;
 }
@@ -96,7 +98,7 @@ button {
 }
 
 .feature {
-  background: #112240;
+  background: #1a1a1a;
   padding: 1.8rem;
   border-radius: 12px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25);
@@ -109,25 +111,25 @@ button {
 }
 
 .feature h3 {
-  color: #64ffda;
+  color: #a4a4a4;
   font-size: 1.25rem;
   margin-bottom: 0.75rem;
 }
 
 .feature p {
-  color: #a8b2d1;
+  color: #9e9e9e;
   font-size: 0.95rem;
 }
 
 /* === Impact Section === */
 .impact {
-  background: #112240;
+  background: #1a1a1a;
   padding: 4rem 2rem;
   text-align: center;
 }
 
 .impact h2 {
-  color: #64ffda;
+  color: #a4a4a4;
   font-size: 2rem;
   margin-bottom: 1.5rem;
 }
@@ -141,22 +143,22 @@ button {
 }
 
 .impact li {
-  color: #a8b2d1;
+  color: #9e9e9e;
   margin-bottom: 1rem;
   font-size: 1rem;
 }
 
 .impact strong {
-  color: #64ffda;
+  color: #a4a4a4;
 }
 
 /* === Footer === */
 .footer {
-  background: #0a192f;
+  background: #0a0a0a;
   padding: 1.5rem;
   text-align: center;
-  color: #8892b0;
-  border-top: 1px solid #233554;
+  color: #9e9e9e;
+  border-top: 1px solid #2a2a2a;
   font-size: 0.9rem;
 }
 

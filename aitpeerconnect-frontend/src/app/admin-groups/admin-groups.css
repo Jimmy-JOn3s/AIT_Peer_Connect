@@ -3,8 +3,8 @@
   max-width: 1400px; 
   margin: 0 auto; 
   min-height: 100vh;
-  background: #0a192f;
-  color: #ccd6f6;
+  background: #0a0a0a;
+  color: #e0e0e0;
 }
 
 .page-header { 
@@ -14,7 +14,7 @@
 }
 
 .page-header h1 {
-  color: #64ffda;
+  color: #a4a4a4;
   font-size: 2rem;
 }
 
@@ -25,31 +25,31 @@
 }
 
 .group-card { 
-  background: #112240; 
+  background: #1a1a1a; 
   padding: 1.5rem; 
   border-radius: 12px; 
   box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-  border: 1px solid #233554;
+  border: 1px solid #2a2a2a;
   transition: all 0.3s ease;
 }
 
 .group-card:hover {
   transform: translateY(-2px);
-  border-color: #64ffda;
+  border-color: #a4a4a4;
 }
 
 .group-card h3 {
-  color: #64ffda;
+  color: #a4a4a4;
   margin-top: 0;
 }
 
 .group-card p {
-  color: #ccd6f6;
+  color: #e0e0e0;
   margin: 0.5rem 0;
 }
 
 .group-card strong {
-  color: #8892b0;
+  color: #9e9e9e;
 }
 
 .btn-primary, .btn-toggle, .btn-delete { 
@@ -63,22 +63,22 @@
 }
 
 .btn-primary { 
-  background: #64ffda; 
-  color: #0a192f; 
+  background: #a4a4a4; 
+  color: #0a0a0a; 
 }
 
 .btn-primary:hover {
-  background: #52d3b0;
+  background: #cccccc;
   transform: translateY(-2px);
 }
 
 .btn-toggle { 
-  background: #ffc107; 
-  color: #0a192f; 
+  background: #cccccc; 
+  color: #0a0a0a; 
 }
 
 .btn-toggle:hover {
-  background: #e0a800;
+  background: #a4a4a4;
 }
 
 .btn-delete { 
@@ -98,7 +98,7 @@
 .loading, .error { 
   text-align: center; 
   padding: 2rem;
-  color: #8892b0;
+  color: #9e9e9e;
 }
 
 .error {
